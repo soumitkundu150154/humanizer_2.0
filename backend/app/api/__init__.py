@@ -1,6 +1,5 @@
-from fastapi import APIRouter
+"""API package exporting the primary versioned router."""
 
-from app.api.routes import health
+from app.api.router import api_router
 
-api_router = APIRouter()
-api_router.include_router(health.router)
+__all__ = ["api_router"]

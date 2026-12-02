@@ -1,0 +1,205 @@
+import { Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import { AdvancedOptions } from '../components/editor/AdvancedOptions'
+import { WritingControls } from '../components/editor/WritingControls'
+import { WritingEditor } from '../components/editor/WritingEditor'
+import { ResultPanel } from '../components/results/ResultPanel'
+import { Button } from '../components/ui/Button'
+import { StatusMessage } from '../components/ui/StatusMessage'
+import { useHumanize } from '../hooks/useHumanize'
+import type { WorkspaceOutletContext } from '../layouts/MainLayout'
+import type { HumanizeIntensity, WritingStyle } from '../types/humanizer'
+import { MAX_INPUT_CHARACTERS } from '../utils/writingOptions'
+
+function getLoadingHint(
+  includeAnalysis: boolean,
+  includeAlternatives: boolean,
+): string {
+  if (includeAnalysis && includeAlternatives) {
+    return 'Running writing analysis, rewriting draft, evaluating quality, and generating alternatives...'
+  }
+  if (includeAnalysis) {
+    return 'Analyzing draft, rewriting text, and running isolated quality evaluation...'
+  }
+  if (includeAlternatives) {
+    return 'Rewriting draft and generating distinct alternative phrasings...'
+  }
+  return 'Refining flow, clarity, and natural expression...'
+}
+
+function WorkspaceContent() {
+  const [text, setText] = useState<string>('')
+  const [style, setStyle] = useState<WritingStyle>('professional')
+  const [intensity, setIntensity] = useState<HumanizeIntensity>('moderate')
+  const [preserveMeaning, setPreserveMeaning] = useState<boolean>(true)
+  const [preserveCitations, setPreserveCitations] = useState<boolean>(true)
+  const [includeAnalysis, setIncludeAnalysis] = useState<boolean>(false)
+  const [includeAlternatives, setIncludeAlternatives] = useState<boolean>(false)
+  const [alternativeCount, setAlternativeCount] = useState<number>(1)
+  const [validationError, setValidationError] = useState<string | null>(null)
+
+  const {
+    result,
+    lastIntensity,
+    isLoading,
+    error,
+    announcement,
+    submit,
+    reset,
+    clearError,
+  } = useHumanize()
+
+  const trimmedLength = text.trim().length
+  const isEmptyOrWhitespace = trimmedLength === 0
+  const isOverLimit = trimmedLength > MAX_INPUT_CHARACTERS
+  const canSubmit = !isEmptyOrWhitespace && !isOverLimit && !isLoading
+
+  const handleTextChange = (nextValue: string) => {
+    setText(nextValue)
+    if (validationError) {
+      setValidationError(null)
+    }
+  }
+
+  const handleClearEditor = () => {
+    setText('')
+    setValidationError(null)
+  }
+
+  const runHumanize = async () => {
+    if (isEmptyOrWhitespace) {
+      setValidationError('Please enter or paste some text before submitting.')
+      return
+    }
+    if (isOverLimit) {
+      setValidationError(
+        `Input exceeds the ${MAX_INPUT_CHARACTERS.toLocaleString()}-character maximum.`,
+      )
+      return
+    }
+
+    setValidationError(null)
+    await submit({
+      text,
+      style,
+      intensity,
+      preserve_meaning: preserveMeaning,
+      preserve_citations: preserveCitations,
+      include_analysis: includeAnalysis,
+      include_alternatives: includeAlternatives,
+      alternative_count: alternativeCount,
+    })
+  }
+
+  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void runHumanize()
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Screen reader status announcements */}
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {announcement}
+      </div>
+
+      {/* Welcome & Intro */}
+      <section className="space-y-1">
+        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-2xl">
+          Refine your writing naturally
+        </h1>
+        <p className="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+          Improve clarity, sentence flow, and tone for your audience while
+          preserving your original meaning, facts, and citations.
+        </p>
+      </section>
+
+      {/* Main Workspace Grid */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <form
+          onSubmit={handleFormSubmit}
+          noValidate
+          className="space-y-4 xl:col-span-6"
+        >
+          <WritingEditor
+            value={text}
+            onChange={handleTextChange}
+            onClear={handleClearEditor}
+            disabled={isLoading}
+          />
+
+          <WritingControls
+            style={style}
+            onStyleChange={setStyle}
+            intensity={intensity}
+            onIntensityChange={setIntensity}
+            preserveMeaning={preserveMeaning}
+            onPreserveMeaningChange={setPreserveMeaning}
+            preserveCitations={preserveCitations}
+            onPreserveCitationsChange={setPreserveCitations}
+            disabled={isLoading}
+          />
+
+          <AdvancedOptions
+            includeAnalysis={includeAnalysis}
+            onIncludeAnalysisChange={setIncludeAnalysis}
+            includeAlternatives={includeAlternatives}
+            onIncludeAlternativesChange={setIncludeAlternatives}
+            alternativeCount={alternativeCount}
+            onAlternativeCountChange={setAlternativeCount}
+            disabled={isLoading}
+          />
+
+          {validationError && (
+            <StatusMessage
+              variant="warning"
+              title="Cannot submit draft"
+              message={validationError}
+              onDismiss={() => setValidationError(null)}
+            />
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {isEmptyOrWhitespace
+                ? 'Enter text above to enable rewriting.'
+                : 'Ready to refine with your selected preferences.'}
+            </p>
+
+            <Button
+              type="submit"
+              variant="primary"
+              isLoading={isLoading}
+              disabled={!canSubmit}
+              className="w-full sm:w-auto"
+            >
+              {!isLoading && <Sparkles className="h-4 w-4" aria-hidden="true" />}
+              {isLoading ? 'Refining writing...' : 'Improve writing'}
+            </Button>
+          </div>
+        </form>
+
+        <div className="xl:col-span-6">
+          <ResultPanel
+            result={result}
+            lastIntensity={lastIntensity}
+            isLoading={isLoading}
+            loadingHint={getLoadingHint(includeAnalysis, includeAlternatives)}
+            error={error}
+            onDismissError={clearError}
+            onRewriteAgain={() => void runHumanize()}
+            onReset={reset}
+            canRewriteAgain={canSubmit}
+            alternativesRequested={includeAlternatives}
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function WorkspacePage() {
+  const { resetKey } = useOutletContext<WorkspaceOutletContext>()
+  return <WorkspaceContent key={resetKey} />
+}

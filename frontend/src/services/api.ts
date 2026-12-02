@@ -1,26 +1,252 @@
 import type { HealthStatus } from '../types/health'
+import type {
+  ApiErrorEnvelope,
+  HumanizeRequest,
+  HumanizeResponse,
+  ValidationFieldError,
+} from '../types/humanizer'
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+const RAW_API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1'
 
+/**
+ * Normalize VITE_API_BASE_URL so both `http://localhost:8000` and
+ * `http://localhost:8000/api/v1` resolve cleanly to the `/api/v1` root.
+ */
 export function getApiBaseUrl(): string {
-  return API_BASE_URL.replace(/\/+$/, '')
+  const trimmed = RAW_API_BASE_URL.replace(/\/+$/, '')
+  return trimmed.endsWith('/api/v1') ? trimmed : `${trimmed}/api/v1`
+}
+
+export class ApiClientError extends Error {
+  readonly statusCode: number | null
+  readonly code: string
+  readonly isNetworkError: boolean
+  readonly details: string[]
+
+  constructor(options: {
+    message: string
+    statusCode?: number | null
+    code?: string
+    isNetworkError?: boolean
+    details?: string[]
+  }) {
+    super(options.message)
+    this.name = 'ApiClientError'
+    this.statusCode = options.statusCode ?? null
+    this.code = options.code ?? 'api_error'
+    this.isNetworkError = options.isNetworkError ?? false
+    this.details = options.details ?? []
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function extractValidationDetails(rawDetails: unknown): string[] {
+  if (!Array.isArray(rawDetails)) {
+    return []
+  }
+  return rawDetails
+    .map((item) => {
+      if (!isRecord(item)) {
+        return null
+      }
+      const typed = item as ValidationFieldError
+      if (typeof typed.message === 'string' && typed.message.trim()) {
+        return typed.field
+          ? `${typed.field.replace(/^body\./, '')}: ${typed.message}`
+          : typed.message
+      }
+      return null
+    })
+    .filter((item): item is string => item !== null)
+}
+
+function getFriendlyStatusMessage(
+  statusCode: number,
+  backendMessage?: string,
+): string {
+  switch (statusCode) {
+    case 400:
+      return (
+        backendMessage ||
+        'Your request could not be processed. Please check your input and try again.'
+      )
+    case 422:
+      return (
+        backendMessage ||
+        'Some input values failed validation. Please review your text and options.'
+      )
+    case 429:
+      return 'Too many requests right now. Please wait a moment before trying again.'
+    case 502:
+      return 'The writing service returned an unexpected response. Please try again.'
+    case 503:
+      return (
+        backendMessage ||
+        'The AI writing engine is temporarily unavailable or not configured on the server.'
+      )
+    case 504:
+      return 'The request took too long to complete. Try shortening your text or disabling optional stages.'
+    default:
+      return 'An unexpected server error occurred. Please try again.'
+  }
+}
+
+async function parseErrorResponse(response: Response): Promise<ApiClientError> {
+  let payload: unknown = null
+  try {
+    payload = await response.json()
+  } catch {
+    return new ApiClientError({
+      message: getFriendlyStatusMessage(response.status),
+      statusCode: response.status,
+      code: `http_${response.status}`,
+    })
+  }
+
+  if (isRecord(payload) && isRecord(payload.error)) {
+    const envelope = payload as unknown as ApiErrorEnvelope
+    const rawMessage =
+      typeof envelope.error.message === 'string'
+        ? envelope.error.message
+        : undefined
+    const details = extractValidationDetails(envelope.error.details)
+    return new ApiClientError({
+      message: getFriendlyStatusMessage(response.status, rawMessage),
+      statusCode: response.status,
+      code:
+        typeof envelope.error.code === 'string'
+          ? envelope.error.code
+          : `http_${response.status}`,
+      details,
+    })
+  }
+
+  if (isRecord(payload) && typeof payload.detail === 'string') {
+    return new ApiClientError({
+      message: getFriendlyStatusMessage(response.status, payload.detail),
+      statusCode: response.status,
+      code: `http_${response.status}`,
+    })
+  }
+
+  return new ApiClientError({
+    message: getFriendlyStatusMessage(response.status),
+    statusCode: response.status,
+    code: `http_${response.status}`,
+  })
+}
+
+function isValidHumanizeResponse(value: unknown): value is HumanizeResponse {
+  if (!isRecord(value)) {
+    return false
+  }
+  return (
+    typeof value.success === 'boolean' &&
+    typeof value.original_text === 'string' &&
+    typeof value.rewritten_text === 'string' &&
+    typeof value.style === 'string' &&
+    isRecord(value.word_count) &&
+    typeof value.word_count.original === 'number' &&
+    typeof value.word_count.rewritten === 'number'
+  )
 }
 
 export async function fetchHealthStatus(
   signal?: AbortSignal,
 ): Promise<HealthStatus> {
-  const response = await fetch(`${getApiBaseUrl()}/api/v1/health`, {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json',
-    },
-    signal,
-  })
-
-  if (!response.ok) {
-    throw new Error(`Health check failed with status ${response.status}`)
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/health`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+    })
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err
+    }
+    throw new ApiClientError({
+      message: 'Unable to reach the Humanly AI backend server.',
+      isNetworkError: true,
+      code: 'network_error',
+    })
   }
 
-  return (await response.json()) as HealthStatus
+  if (!response.ok) {
+    throw await parseErrorResponse(response)
+  }
+
+  const data: unknown = await response.json()
+  if (
+    !isRecord(data) ||
+    typeof data.status !== 'string' ||
+    typeof data.application !== 'string'
+  ) {
+    throw new ApiClientError({
+      message: 'Received an unexpected health check format from the server.',
+      code: 'invalid_response',
+    })
+  }
+
+  return {
+    status: data.status,
+    application: data.application,
+  }
+}
+
+export async function humanizeText(
+  request: HumanizeRequest,
+  signal?: AbortSignal,
+): Promise<HumanizeResponse> {
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/humanize`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(request),
+      signal,
+    })
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err
+    }
+    throw new ApiClientError({
+      message:
+        'Cannot connect to the Humanly AI backend. Check that the server is running and reachable.',
+      isNetworkError: true,
+      code: 'network_error',
+    })
+  }
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response)
+  }
+
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    throw new ApiClientError({
+      message: 'Received malformed JSON from the server.',
+      statusCode: response.status,
+      code: 'invalid_json',
+    })
+  }
+
+  if (!isValidHumanizeResponse(data)) {
+    throw new ApiClientError({
+      message: 'The server returned an unexpected response structure.',
+      statusCode: response.status,
+      code: 'invalid_response',
+    })
+  }
+
+  return data
 }
