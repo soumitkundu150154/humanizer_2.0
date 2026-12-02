@@ -22,76 +22,93 @@
   }
 }
 
-/* --- Liquid Glass Surface System --- */
+/* --- Colorful Twilight Liquid Glass Palette --- */
 
 .workspace-backdrop {
-  background-color: #f4f5f8;
+  background-color: #eef1fb;
   background-image:
-    radial-gradient(at 12% 8%, rgba(99, 102, 241, 0.1) 0px, transparent 48%),
-    radial-gradient(at 88% 14%, rgba(14, 165, 233, 0.08) 0px, transparent 42%),
-    radial-gradient(at 52% 92%, rgba(129, 140, 248, 0.07) 0px, transparent 50%);
+    radial-gradient(at 10% 10%, rgba(99, 102, 241, 0.18) 0px, transparent 48%),
+    radial-gradient(at 88% 12%, rgba(20, 184, 166, 0.14) 0px, transparent 44%),
+    radial-gradient(at 78% 85%, rgba(168, 85, 247, 0.15) 0px, transparent 48%),
+    radial-gradient(at 18% 88%, rgba(56, 189, 248, 0.14) 0px, transparent 46%);
 }
 
 .dark .workspace-backdrop {
-  background-color: #08090d;
+  background-color: #0b0f1c;
   background-image:
-    radial-gradient(at 14% 8%, rgba(99, 102, 241, 0.16) 0px, transparent 48%),
-    radial-gradient(at 86% 16%, rgba(56, 189, 248, 0.1) 0px, transparent 44%),
-    radial-gradient(at 50% 92%, rgba(79, 70, 229, 0.1) 0px, transparent 52%);
+    radial-gradient(at 12% 8%, rgba(99, 102, 241, 0.3) 0px, transparent 48%),
+    radial-gradient(at 88% 14%, rgba(6, 182, 212, 0.22) 0px, transparent 44%),
+    radial-gradient(at 76% 86%, rgba(168, 85, 247, 0.24) 0px, transparent 50%),
+    radial-gradient(at 18% 84%, rgba(236, 72, 153, 0.14) 0px, transparent 45%);
 }
 
 .liquid-glass {
   background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.03),
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 14px 36px -14px rgba(15, 23, 42, 0.1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(79, 70, 229, 0.05),
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 16px 38px -14px rgba(79, 70, 229, 0.14);
+  transition:
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms ease;
 }
 
 .dark .liquid-glass {
-  background: rgba(20, 22, 29, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(
+    145deg,
+    rgba(28, 35, 62, 0.68) 0%,
+    rgba(19, 24, 45, 0.64) 100%
+  );
+  border: 1px solid rgba(165, 180, 252, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 2px 6px rgba(0, 0, 0, 0.28),
-    0 18px 40px -16px rgba(0, 0, 0, 0.65);
+    0 4px 12px rgba(4, 7, 18, 0.32),
+    0 22px 48px -16px rgba(4, 7, 22, 0.68);
 }
 
 .liquid-glass-subtle {
-  background: rgba(255, 255, 255, 0.52);
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
-  border: 1px solid rgba(228, 228, 231, 0.85);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  background: rgba(248, 250, 255, 0.62);
+  backdrop-filter: blur(16px) saturate(155%);
+  -webkit-backdrop-filter: blur(16px) saturate(155%);
+  border: 1px solid rgba(203, 213, 225, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition:
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms ease,
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .dark .liquid-glass-subtle {
-  background: rgba(15, 17, 23, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  background: rgba(15, 20, 38, 0.58);
+  border: 1px solid rgba(148, 163, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 2px 8px rgba(4, 7, 18, 0.22);
 }
 
 .liquid-glass-chrome {
-  background: rgba(250, 250, 252, 0.78);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  background: rgba(244, 246, 255, 0.76);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
 }
 
 .dark .liquid-glass-chrome {
-  background: rgba(11, 13, 18, 0.76);
+  background: rgba(12, 16, 32, 0.74);
+  box-shadow: inset 0 -1px 0 rgba(165, 180, 252, 0.08);
 }
 
-/* --- Tactile Spring Motion --- */
+/* --- Tactile Spring & Aurora Motion --- */
 
 @keyframes spring-enter {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.988);
+    transform: translateY(10px) scale(0.986);
   }
   100% {
     opacity: 1;
@@ -102,7 +119,7 @@
 @keyframes spring-soft-pop {
   0% {
     opacity: 0;
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
   100% {
     opacity: 1;
@@ -110,12 +127,64 @@
   }
 }
 
+@keyframes aurora-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
 .animate-spring-enter {
-  animation: spring-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: spring-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-spring-pop {
-  animation: spring-soft-pop 260ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+  animation: spring-soft-pop 280ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+.animate-aurora-slow {
+  will-change: transform;
+  animation: aurora-float 18s ease-in-out infinite;
+}
+
+.animate-aurora-slower {
+  will-change: transform;
+  animation: aurora-float 24s ease-in-out infinite reverse;
+}
+
+/* Buttery translucent scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.dark * {
+  scrollbar-color: rgba(165, 180, 252, 0.22) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.35);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(165, 180, 252, 0.22);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(165, 180, 252, 0.36);
 }
 
 .spring-press {
@@ -128,12 +197,14 @@
 }
 
 .spring-press:active:not(:disabled) {
-  transform: scale(0.975);
+  transform: scale(0.972);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-spring-enter,
-  .animate-spring-pop {
+  .animate-spring-pop,
+  .animate-aurora-slow,
+  .animate-aurora-slower {
     animation: none;
   }
   .spring-press {

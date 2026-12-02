@@ -118,10 +118,10 @@ function WorkspaceContent() {
 
       {/* Welcome & Intro */}
       <section className="space-y-1.5">
-        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-zinc-900 dark:text-zinc-100 sm:text-[26px]">
+        <h1 className="bg-gradient-to-r from-indigo-700 via-violet-700 to-cyan-700 bg-clip-text text-2xl font-semibold tracking-[-0.02em] text-transparent dark:from-indigo-200 dark:via-violet-200 dark:to-cyan-200 sm:text-[26px]">
           Refine your writing naturally
         </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <p className="max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-slate-300/80">
           Improve clarity, sentence flow, and tone for your audience while
           preserving your original meaning, facts, and citations.
         </p>
@@ -195,6 +195,11 @@ function WorkspaceContent() {
             value={text}
             onChange={handleTextChange}
             onClear={handleClearEditor}
+            onQuickSubmit={() => {
+              if (canSubmit) {
+                void runHumanize()
+              }
+            }}
             disabled={isLoading}
           />
 

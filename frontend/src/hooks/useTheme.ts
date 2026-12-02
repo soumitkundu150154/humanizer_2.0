@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 export type ThemeMode = 'light' | 'dark'
 
-export function useTheme(initialTheme: ThemeMode = 'light') {
+export function useTheme(initialTheme: ThemeMode = 'dark') {
   const [theme, setTheme] = useState<ThemeMode>(initialTheme)
 
   useEffect(() => {

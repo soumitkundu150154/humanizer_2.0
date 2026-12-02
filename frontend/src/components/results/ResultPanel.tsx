@@ -371,7 +371,7 @@ export function ResultPanel({
 
         {!result && !isLoading && (
           <div className="liquid-glass-subtle rounded-xl border-dashed px-5 py-12 text-center">
-            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50/90 text-indigo-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:bg-indigo-500/15 dark:text-indigo-300">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500/20 via-violet-500/20 to-cyan-500/20 text-indigo-600 ring-1 ring-indigo-400/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] dark:text-indigo-300">
               <Sparkles className="h-5 w-5" aria-hidden="true" />
             </span>
             <h3 className="mt-3.5 text-sm font-semibold text-zinc-800 dark:text-zinc-200">

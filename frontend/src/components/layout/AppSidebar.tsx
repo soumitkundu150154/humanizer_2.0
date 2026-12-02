@@ -57,7 +57,7 @@ export function AppSidebar({
       >
         <div className="flex items-center justify-between border-b border-zinc-200/75 px-4 py-4 dark:border-white/8">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_12px_-3px_rgba(79,70,229,0.5)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_6px_16px_-4px_rgba(99,102,241,0.55)]">
               <Feather className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
