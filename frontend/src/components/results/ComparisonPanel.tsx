@@ -262,7 +262,7 @@ export function ComparisonPanel({
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 lg:grid-cols-5">
-              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
+              <div className="widget-hover rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Original / Improved Words
                 </span>
@@ -271,7 +271,7 @@ export function ComparisonPanel({
                 </span>
               </div>
 
-              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
+              <div className="widget-hover rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Words Added / Removed
                 </span>
@@ -286,7 +286,7 @@ export function ComparisonPanel({
                 </span>
               </div>
 
-              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
+              <div className="widget-hover rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Original / Improved Chars
                 </span>
@@ -295,7 +295,7 @@ export function ComparisonPanel({
                 </span>
               </div>
 
-              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
+              <div className="widget-hover rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Chars Added / Removed
                 </span>
@@ -310,7 +310,7 @@ export function ComparisonPanel({
                 </span>
               </div>
 
-              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
+              <div className="widget-hover rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Changed Segments
                 </span>

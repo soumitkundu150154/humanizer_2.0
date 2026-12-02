@@ -25,7 +25,7 @@ export function ProgressIndicator({
     score === null ? null : Math.max(0, Math.min(100, Math.round(score)))
 
   return (
-    <div className="liquid-glass-subtle space-y-2 rounded-xl p-3.5 transition hover:border-zinc-300/90 dark:hover:border-white/12">
+    <div className="liquid-glass-subtle widget-hover space-y-2 rounded-xl p-3.5">
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-semibold text-zinc-800 dark:text-zinc-200">
           {label}

@@ -1,6 +1,7 @@
 import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { joinClasses } from '../../utils/cn'
+import { TiltCard } from '../ui/TiltCard'
 
 interface AdvancedOptionsProps {
   includeAnalysis: boolean
@@ -26,7 +27,7 @@ export function AdvancedOptions({
   const enabledCount = (includeAnalysis ? 1 : 0) + (includeAlternatives ? 1 : 0)
 
   return (
-    <div className="liquid-glass overflow-hidden rounded-2xl">
+    <TiltCard maxTilt={1.15} className="liquid-glass overflow-hidden rounded-2xl">
       <button
         type="button"
         aria-expanded={isExpanded}
@@ -139,6 +140,6 @@ export function AdvancedOptions({
           </div>
         </div>
       )}
-    </div>
+    </TiltCard>
   )
 }

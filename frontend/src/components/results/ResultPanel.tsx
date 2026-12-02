@@ -19,6 +19,7 @@ import { countWords, formatSignedDelta } from '../../utils/writingOptions'
 import { Button } from '../ui/Button'
 import { StatusMessage } from '../ui/StatusMessage'
 import { Tabs, type TabItem } from '../ui/Tabs'
+import { TiltCard } from '../ui/TiltCard'
 import { AlternativeSelector } from './AlternativeSelector'
 import { AnalysisPanel } from './AnalysisPanel'
 import { ComparisonPanel } from './ComparisonPanel'
@@ -315,7 +316,10 @@ export function ResultPanel({
   alternativesRequested,
 }: ResultPanelProps) {
   return (
-    <div className="liquid-glass flex flex-col overflow-hidden rounded-2xl">
+    <TiltCard
+      maxTilt={0.85}
+      className="liquid-glass flex flex-col overflow-hidden rounded-2xl"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/70 px-4 py-3.5 dark:border-white/8">
         <div>
           <h2 className="text-sm font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-100">
@@ -398,6 +402,6 @@ export function ResultPanel({
           />
         )}
       </div>
-    </div>
+    </TiltCard>
   )
 }

@@ -148,7 +148,7 @@ export function AppSidebar({
         </nav>
 
         <div className="border-t border-zinc-200/75 p-3 dark:border-white/8">
-          <div className="liquid-glass-subtle space-y-2 rounded-xl p-3">
+          <div className="liquid-glass-subtle widget-hover space-y-2 rounded-xl p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                 API Connection

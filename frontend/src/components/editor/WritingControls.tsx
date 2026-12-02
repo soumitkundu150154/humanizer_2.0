@@ -1,6 +1,7 @@
 import type { HumanizeIntensity, WritingStyle } from '../../types/humanizer'
 import { joinClasses } from '../../utils/cn'
 import { INTENSITY_LEVELS, WRITING_STYLES } from '../../utils/writingOptions'
+import { TiltCard } from '../ui/TiltCard'
 
 interface WritingControlsProps {
   style: WritingStyle
@@ -44,7 +45,8 @@ export function WritingControls({
   )
 
   return (
-    <div className="liquid-glass space-y-5 rounded-2xl p-4">
+    <TiltCard maxTilt={1.15} className="liquid-glass overflow-hidden rounded-2xl p-4">
+      <div className="space-y-5">
       {/* Writing Style */}
       <fieldset disabled={disabled} className="space-y-2.5">
         <legend className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-slate-400">
@@ -150,7 +152,7 @@ export function WritingControls({
         </legend>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="liquid-glass-subtle spring-press flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-xs hover:border-zinc-300/90 dark:hover:border-indigo-300/25">
+          <label className="liquid-glass-subtle spring-press widget-hover flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-xs">
             <input
               type="checkbox"
               checked={preserveMeaning}
@@ -168,7 +170,7 @@ export function WritingControls({
             </span>
           </label>
 
-          <label className="liquid-glass-subtle spring-press flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-xs hover:border-zinc-300/90 dark:hover:border-indigo-300/25">
+          <label className="liquid-glass-subtle spring-press widget-hover flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-xs">
             <input
               type="checkbox"
               checked={preserveCitations}
@@ -187,6 +189,7 @@ export function WritingControls({
           </label>
         </div>
       </fieldset>
-    </div>
+      </div>
+    </TiltCard>
   )
 }

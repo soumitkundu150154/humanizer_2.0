@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { joinClasses } from '../../utils/cn'
 import { MAX_INPUT_CHARACTERS, countWords } from '../../utils/writingOptions'
 import { Button } from '../ui/Button'
+import { TiltCard } from '../ui/TiltCard'
 
 interface WritingEditorProps {
   value: string
@@ -34,7 +35,7 @@ export function WritingEditor({
   }
 
   return (
-    <div className="liquid-glass overflow-hidden rounded-2xl">
+    <TiltCard maxTilt={0.85} className="liquid-glass overflow-hidden rounded-2xl">
       <div className="flex items-center justify-between border-b border-zinc-200/70 px-4 py-3.5 dark:border-indigo-200/10">
         <div>
           <label
@@ -119,6 +120,6 @@ export function WritingEditor({
           </div>
         )}
       </div>
-    </div>
+    </TiltCard>
   )
 }
