@@ -10,12 +10,15 @@ const RAW_API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1'
 
 /**
- * Normalize VITE_API_BASE_URL so both `http://localhost:8000` and
- * `http://localhost:8000/api/v1` resolve cleanly to the `/api/v1` root.
+ * Normalize VITE_API_BASE_URL so root URLs, `/docs` URLs, and `/api/v1` URLs
+ * all resolve cleanly to the `/api/v1` base endpoint.
  */
 export function getApiBaseUrl(): string {
-  const trimmed = RAW_API_BASE_URL.replace(/\/+$/, '')
-  return trimmed.endsWith('/api/v1') ? trimmed : `${trimmed}/api/v1`
+  const cleaned = RAW_API_BASE_URL.trim()
+    .replace(/\/+$/, '')
+    .replace(/\/(?:docs|redoc|openapi\.json)$/i, '')
+    .replace(/\/+$/, '')
+  return cleaned.endsWith('/api/v1') ? cleaned : `${cleaned}/api/v1`
 }
 
 export class ApiClientError extends Error {
