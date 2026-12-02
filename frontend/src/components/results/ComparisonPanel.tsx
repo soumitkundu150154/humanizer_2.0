@@ -20,10 +20,10 @@ interface ComparisonPanelProps {
 }
 
 const REMOVED_HIGHLIGHT_CLASS =
-  'rounded-xs bg-rose-100/90 px-0.5 text-rose-900 line-through decoration-rose-500/75 dark:bg-rose-950/75 dark:text-rose-200 dark:decoration-rose-400/75'
+  'rounded-xs bg-rose-100/90 px-0.5 text-rose-900 line-through decoration-rose-500/75 transition-shadow dark:bg-rose-950/75 dark:text-rose-200 dark:decoration-rose-400/75'
 
 const ADDED_HIGHLIGHT_CLASS =
-  'rounded-xs bg-emerald-100/90 px-0.5 text-emerald-900 no-underline dark:bg-emerald-950/75 dark:text-emerald-200'
+  'rounded-xs bg-emerald-100/90 px-0.5 text-emerald-900 no-underline transition-shadow dark:bg-emerald-950/75 dark:text-emerald-200'
 
 const ACTIVE_RING_CLASS =
   'ring-2 ring-indigo-600 ring-offset-1 dark:ring-indigo-400 dark:ring-offset-zinc-950'
@@ -140,11 +140,11 @@ export function ComparisonPanel({
   return (
     <div className="space-y-4">
       {/* Mode Switcher & Legend */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/50">
+      <div className="liquid-glass-subtle flex flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-xs">
         <div
           role="radiogroup"
           aria-label="Comparison viewing mode"
-          className="inline-flex rounded-md border border-zinc-300 bg-white p-0.5 dark:border-zinc-700 dark:bg-zinc-900"
+          className="inline-flex rounded-lg border border-zinc-200/90 bg-white/80 p-0.5 dark:border-white/10 dark:bg-zinc-900/80"
         >
           <button
             type="button"
@@ -152,9 +152,9 @@ export function ComparisonPanel({
             aria-checked={mode === 'side-by-side'}
             onClick={() => setMode('side-by-side')}
             className={joinClasses(
-              'inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-indigo-600',
+              'spring-press inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-indigo-600',
               mode === 'side-by-side'
-                ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                ? 'bg-indigo-600 text-white shadow-2xs dark:bg-indigo-500'
                 : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
             )}
           >
@@ -168,9 +168,9 @@ export function ComparisonPanel({
             aria-checked={mode === 'inline'}
             onClick={() => setMode('inline')}
             className={joinClasses(
-              'inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-indigo-600',
+              'spring-press inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-indigo-600',
               mode === 'inline'
-                ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                ? 'bg-indigo-600 text-white shadow-2xs dark:bg-indigo-500'
                 : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
             )}
           >
@@ -211,7 +211,7 @@ export function ComparisonPanel({
       {!diff.hasChanges ? (
         <div
           role="status"
-          className="flex items-center gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3.5 py-3 text-xs text-zinc-700 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300"
+          className="liquid-glass-subtle flex items-center gap-2.5 rounded-xl px-3.5 py-3 text-xs text-zinc-700 dark:text-zinc-300"
         >
           <Equal className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
           <span>No textual changes detected between the original and selected version.</span>
@@ -221,11 +221,14 @@ export function ComparisonPanel({
           {/* Change Statistics */}
           <section
             aria-label="Textual difference statistics"
-            className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/50"
+            className="liquid-glass-subtle space-y-2.5 rounded-xl p-3.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                <ArrowLeftRight className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+                <ArrowLeftRight
+                  className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400"
+                  aria-hidden="true"
+                />
                 Change Statistics
               </span>
 
@@ -235,14 +238,14 @@ export function ComparisonPanel({
                   type="button"
                   onClick={() => handleSelectChange(safeActiveIndex - 1)}
                   aria-label="Previous change"
-                  className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  className="spring-press inline-flex items-center gap-1 rounded-lg border border-zinc-200/90 bg-white/80 px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-white focus-visible:outline-2 focus-visible:outline-indigo-600 dark:border-white/10 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   Prev
                 </button>
                 <span
                   aria-live="polite"
-                  className="min-w-14 text-center font-mono text-[11px] font-medium text-zinc-700 dark:text-zinc-300"
+                  className="min-w-14 text-center font-mono text-[11px] font-medium tabular-nums text-zinc-700 dark:text-zinc-300"
                 >
                   {safeActiveIndex + 1} of {totalChanges}
                 </span>
@@ -250,7 +253,7 @@ export function ComparisonPanel({
                   type="button"
                   onClick={() => handleSelectChange(safeActiveIndex + 1)}
                   aria-label="Next change"
-                  className="inline-flex items-center gap-1 rounded border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  className="spring-press inline-flex items-center gap-1 rounded-lg border border-zinc-200/90 bg-white/80 px-2 py-1 text-[11px] font-medium text-zinc-700 hover:bg-white focus-visible:outline-2 focus-visible:outline-indigo-600 dark:border-white/10 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   Next
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,20 +262,20 @@ export function ComparisonPanel({
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 lg:grid-cols-5">
-              <div className="rounded border border-zinc-200 bg-white px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Original / Improved Words
                 </span>
-                <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
+                <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                   {statistics.originalWordCount} / {statistics.improvedWordCount}
                 </span>
               </div>
 
-              <div className="rounded border border-zinc-200 bg-white px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Words Added / Removed
                 </span>
-                <span className="font-mono font-semibold">
+                <span className="font-mono font-semibold tabular-nums">
                   <span className="text-emerald-700 dark:text-emerald-400">
                     +{statistics.wordsAdded}
                   </span>{' '}
@@ -283,20 +286,20 @@ export function ComparisonPanel({
                 </span>
               </div>
 
-              <div className="rounded border border-zinc-200 bg-white px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Original / Improved Chars
                 </span>
-                <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
+                <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                   {statistics.originalCharCount} / {statistics.improvedCharCount}
                 </span>
               </div>
 
-              <div className="rounded border border-zinc-200 bg-white px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Chars Added / Removed
                 </span>
-                <span className="font-mono font-semibold">
+                <span className="font-mono font-semibold tabular-nums">
                   <span className="text-emerald-700 dark:text-emerald-400">
                     +{statistics.charsAdded}
                   </span>{' '}
@@ -307,11 +310,11 @@ export function ComparisonPanel({
                 </span>
               </div>
 
-              <div className="rounded border border-zinc-200 bg-white px-2.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="rounded-lg border border-zinc-200/80 bg-white/75 px-2.5 py-1.5 dark:border-white/8 dark:bg-zinc-900/75">
                 <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                   Changed Segments
                 </span>
-                <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
+                <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                   {statistics.changedSegmentCount}
                 </span>
               </div>
@@ -327,16 +330,19 @@ export function ComparisonPanel({
 
       {/* Viewing Modes */}
       {mode === 'side-by-side' ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div
+          key="mode-side-by-side"
+          className="animate-spring-enter grid grid-cols-1 gap-4 md:grid-cols-2"
+        >
           <section
             aria-label="Original version"
-            className="flex flex-col rounded-lg border border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-950/60"
+            className="liquid-glass-subtle flex flex-col overflow-hidden rounded-xl"
           >
-            <div className="flex items-center justify-between border-b border-zinc-200 px-3.5 py-2.5 text-xs dark:border-zinc-800">
+            <div className="flex items-center justify-between border-b border-zinc-200/75 px-3.5 py-2.5 text-xs dark:border-white/8">
               <span className="font-semibold text-zinc-800 dark:text-zinc-200">
                 Original Version
               </span>
-              <span className="font-mono text-zinc-500 dark:text-zinc-400">
+              <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                 {statistics.originalWordCount}{' '}
                 {statistics.originalWordCount === 1 ? 'word' : 'words'}
               </span>
@@ -348,13 +354,13 @@ export function ComparisonPanel({
 
           <section
             aria-label="Improved version"
-            className="flex flex-col rounded-lg border border-indigo-200 bg-indigo-50/20 dark:border-indigo-900/60 dark:bg-indigo-950/15"
+            className="flex flex-col overflow-hidden rounded-xl border border-indigo-200/80 bg-indigo-50/35 backdrop-blur-sm dark:border-indigo-400/20 dark:bg-indigo-500/8"
           >
-            <div className="flex items-center justify-between border-b border-indigo-200 px-3.5 py-2.5 text-xs dark:border-indigo-900/60">
+            <div className="flex items-center justify-between border-b border-indigo-200/75 px-3.5 py-2.5 text-xs dark:border-indigo-400/20">
               <span className="font-semibold text-indigo-900 dark:text-indigo-200">
                 {versionLabel}
               </span>
-              <span className="font-mono text-indigo-700 dark:text-indigo-300">
+              <span className="font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
                 {statistics.improvedWordCount}{' '}
                 {statistics.improvedWordCount === 1 ? 'word' : 'words'}
               </span>
@@ -365,16 +371,16 @@ export function ComparisonPanel({
           </section>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div key="mode-inline" className="animate-spring-enter space-y-4">
           <section
             aria-label="Inline improved document"
-            className="flex flex-col rounded-lg border border-indigo-200 bg-indigo-50/20 dark:border-indigo-900/60 dark:bg-indigo-950/15"
+            className="flex flex-col overflow-hidden rounded-xl border border-indigo-200/80 bg-indigo-50/35 backdrop-blur-sm dark:border-indigo-400/20 dark:bg-indigo-500/8"
           >
-            <div className="flex items-center justify-between border-b border-indigo-200 px-3.5 py-2.5 text-xs dark:border-indigo-900/60">
+            <div className="flex items-center justify-between border-b border-indigo-200/75 px-3.5 py-2.5 text-xs dark:border-indigo-400/20">
               <span className="font-semibold text-indigo-900 dark:text-indigo-200">
                 {versionLabel} (Additions Highlighted)
               </span>
-              <span className="font-mono text-indigo-700 dark:text-indigo-300">
+              <span className="font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
                 {statistics.improvedWordCount}{' '}
                 {statistics.improvedWordCount === 1 ? 'word' : 'words'}
               </span>
@@ -387,7 +393,7 @@ export function ComparisonPanel({
           {diff.hasChanges && removedChanges.length > 0 && (
             <section
               aria-label="Removed text segments"
-              className="rounded-lg border border-zinc-200 bg-zinc-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/50"
+              className="liquid-glass-subtle rounded-xl p-3.5"
             >
               <div className="flex items-center justify-between gap-2 text-xs">
                 <h3 className="font-semibold text-zinc-800 dark:text-zinc-200">
@@ -408,13 +414,13 @@ export function ComparisonPanel({
                         type="button"
                         onClick={() => handleSelectChange(change.index)}
                         className={joinClasses(
-                          'flex w-full items-start gap-2 rounded-md border px-2.5 py-2 text-left text-xs transition focus-visible:outline-2 focus-visible:outline-indigo-600',
+                          'spring-press flex w-full items-start gap-2 rounded-lg border px-2.5 py-2 text-left text-xs focus-visible:outline-2 focus-visible:outline-indigo-600',
                           isActive
-                            ? 'border-indigo-500 bg-indigo-50/40 dark:border-indigo-400 dark:bg-indigo-950/30'
-                            : 'border-zinc-200 bg-white hover:bg-zinc-100/70 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:bg-zinc-800/70',
+                            ? 'border-indigo-400 bg-indigo-50/60 dark:border-indigo-400/50 dark:bg-indigo-500/15'
+                            : 'border-zinc-200/80 bg-white/75 hover:bg-white dark:border-white/8 dark:bg-zinc-900/75 dark:hover:bg-zinc-800/80',
                         )}
                       >
-                        <span className="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                        <span className="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                           #{change.index + 1}
                         </span>
                         <span className="min-w-0 flex-1 whitespace-pre-wrap">

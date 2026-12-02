@@ -13,17 +13,17 @@ const STATUS_META: Record<
   passed: {
     label: 'Preservation Check: Passed',
     containerClass:
-      'border-emerald-200 bg-emerald-50/70 text-emerald-900 dark:border-emerald-900/70 dark:bg-emerald-950/30 dark:text-emerald-200',
+      'border-emerald-200/90 bg-emerald-50/75 text-emerald-900 backdrop-blur-md dark:border-emerald-800/60 dark:bg-emerald-950/35 dark:text-emerald-200',
   },
   review: {
     label: 'Preservation Check: Needs Review',
     containerClass:
-      'border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/30 dark:text-amber-200',
+      'border-amber-200/90 bg-amber-50/80 text-amber-900 backdrop-blur-md dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-200',
   },
   unavailable: {
     label: 'Preservation Check: Unavailable',
     containerClass:
-      'border-zinc-200 bg-zinc-50 text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200',
+      'border-zinc-200/90 bg-white/70 text-zinc-800 backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/70 dark:text-zinc-200',
   },
 }
 
@@ -60,7 +60,10 @@ export function PreservationWarnings({ report }: PreservationWarningsProps) {
   return (
     <div
       role={meaning_preservation.status === 'review' ? 'alert' : 'status'}
-      className={joinClasses('rounded-lg border p-3.5 text-xs', meta.containerClass)}
+      className={joinClasses(
+        'animate-spring-enter rounded-xl border p-3.5 text-xs',
+        meta.containerClass,
+      )}
     >
       <div className="flex items-center gap-2 font-semibold">
         <StatusIcon status={meaning_preservation.status} />

@@ -8,12 +8,12 @@ interface ProgressIndicatorProps {
 
 function getBarColorClass(score: number): string {
   if (score >= 80) {
-    return 'bg-emerald-600 dark:bg-emerald-500'
+    return 'bg-gradient-to-r from-emerald-500 to-teal-500 dark:from-emerald-400 dark:to-teal-400'
   }
   if (score >= 60) {
-    return 'bg-indigo-600 dark:bg-indigo-400'
+    return 'bg-gradient-to-r from-indigo-500 to-sky-500 dark:from-indigo-400 dark:to-sky-400'
   }
-  return 'bg-amber-600 dark:bg-amber-500'
+  return 'bg-gradient-to-r from-amber-500 to-orange-500 dark:from-amber-400 dark:to-orange-400'
 }
 
 export function ProgressIndicator({
@@ -25,12 +25,12 @@ export function ProgressIndicator({
     score === null ? null : Math.max(0, Math.min(100, Math.round(score)))
 
   return (
-    <div className="space-y-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
+    <div className="liquid-glass-subtle space-y-2 rounded-xl p-3.5 transition hover:border-zinc-300/90 dark:hover:border-white/12">
       <div className="flex items-center justify-between gap-2 text-xs">
-        <span className="font-medium text-zinc-800 dark:text-zinc-200">
+        <span className="font-semibold text-zinc-800 dark:text-zinc-200">
           {label}
         </span>
-        <span className="font-mono text-zinc-600 dark:text-zinc-400">
+        <span className="font-mono tabular-nums text-zinc-600 dark:text-zinc-400">
           {clamped === null ? 'Not assessed' : `${clamped} / 100`}
         </span>
       </div>
@@ -42,18 +42,18 @@ export function ProgressIndicator({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={clamped}
-          className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+          className="h-2 w-full overflow-hidden rounded-full bg-zinc-200/80 dark:bg-zinc-800/80"
         >
           <div
             className={joinClasses(
-              'h-full rounded-full transition-all duration-300',
+              'h-full rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
               getBarColorClass(clamped),
             )}
             style={{ width: `${clamped}%` }}
           />
         </div>
       ) : (
-        <div className="h-1.5 w-full rounded-full bg-zinc-200/70 dark:bg-zinc-800/70" />
+        <div className="h-2 w-full rounded-full bg-zinc-200/60 dark:bg-zinc-800/60" />
       )}
 
       {observation && (

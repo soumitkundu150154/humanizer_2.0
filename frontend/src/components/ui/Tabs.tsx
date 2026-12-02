@@ -37,7 +37,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="flex flex-wrap gap-1 border-b border-zinc-200 dark:border-zinc-800"
+      className="liquid-glass-subtle inline-flex w-full flex-wrap gap-1 rounded-xl p-1"
     >
       {tabs.map((tab, index) => {
         const isSelected = tab.id === activeTab
@@ -53,22 +53,22 @@ export function Tabs<T extends string>({
             onClick={() => onChange(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={joinClasses(
-              'inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
+              'spring-press inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium sm:text-sm',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600',
               isSelected
-                ? 'border-indigo-600 text-indigo-700 dark:border-indigo-400 dark:text-indigo-300'
-                : 'border-transparent text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200',
+                ? 'bg-white text-zinc-900 shadow-[0_1px_3px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.9)] dark:bg-zinc-800/90 dark:text-zinc-100 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_6px_rgba(0,0,0,0.3)]'
+                : 'text-zinc-600 hover:bg-white/50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-zinc-200',
             )}
           >
             {tab.icon}
-            <span>{tab.label}</span>
+            <span className="whitespace-nowrap">{tab.label}</span>
             {tab.badge && (
               <span
                 className={joinClasses(
-                  'rounded-full px-1.5 py-0.5 text-[11px] font-medium leading-none',
+                  'rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none',
                   isSelected
-                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                    : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
+                    : 'bg-zinc-200/70 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400',
                 )}
               >
                 {tab.badge}

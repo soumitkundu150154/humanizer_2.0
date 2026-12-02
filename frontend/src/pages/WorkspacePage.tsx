@@ -110,18 +110,18 @@ function WorkspaceContent() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="animate-spring-enter space-y-6">
       {/* Screen reader status announcements */}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
 
       {/* Welcome & Intro */}
-      <section className="space-y-1">
-        <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-2xl">
+      <section className="space-y-1.5">
+        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-zinc-900 dark:text-zinc-100 sm:text-[26px]">
           Refine your writing naturally
         </h1>
-        <p className="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
           Improve clarity, sentence flow, and tone for your audience while
           preserving your original meaning, facts, and citations.
         </p>
@@ -131,7 +131,7 @@ function WorkspaceContent() {
       {showApiProblemBanner && (
         <div
           role="alert"
-          className="flex flex-col justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200 sm:flex-row sm:items-center"
+          className="animate-spring-enter flex flex-col justify-between gap-3 rounded-2xl border border-rose-200/90 bg-rose-50/85 p-4 text-sm text-rose-900 backdrop-blur-md shadow-xs dark:border-rose-800/60 dark:bg-rose-950/45 dark:text-rose-200 sm:flex-row sm:items-center"
         >
           <div className="flex items-start gap-3">
             {apiCheckError ? (

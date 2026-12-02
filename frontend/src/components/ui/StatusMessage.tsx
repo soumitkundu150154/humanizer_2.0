@@ -19,13 +19,13 @@ interface StatusMessageProps {
 }
 
 const VARIANT_STYLES: Record<MessageVariant, string> = {
-  info: 'border-zinc-200 bg-zinc-50 text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200',
+  info: 'border-zinc-200/90 bg-white/70 text-zinc-800 backdrop-blur-md dark:border-white/10 dark:bg-zinc-900/65 dark:text-zinc-200',
   success:
-    'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/70 dark:bg-emerald-950/40 dark:text-emerald-200',
+    'border-emerald-200/90 bg-emerald-50/80 text-emerald-900 backdrop-blur-md dark:border-emerald-800/60 dark:bg-emerald-950/45 dark:text-emerald-200',
   warning:
-    'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/70 dark:bg-amber-950/40 dark:text-amber-200',
+    'border-amber-200/90 bg-amber-50/80 text-amber-900 backdrop-blur-md dark:border-amber-800/60 dark:bg-amber-950/45 dark:text-amber-200',
   error:
-    'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200',
+    'border-rose-200/90 bg-rose-50/80 text-rose-900 backdrop-blur-md dark:border-rose-800/60 dark:bg-rose-950/45 dark:text-rose-200',
 }
 
 function VariantIcon({ variant }: { variant: MessageVariant }) {
@@ -75,7 +75,7 @@ export function StatusMessage({
     <div
       role={role}
       className={joinClasses(
-        'flex items-start gap-3 rounded-lg border px-3.5 py-3 text-sm',
+        'animate-spring-enter flex items-start gap-3 rounded-xl border px-3.5 py-3 text-sm shadow-2xs',
         VARIANT_STYLES[variant],
         className,
       )}
@@ -101,7 +101,7 @@ export function StatusMessage({
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss message"
-          className="rounded p-1 opacity-70 transition hover:opacity-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
+          className="spring-press rounded-lg p-1 opacity-70 hover:bg-black/5 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:hover:bg-white/10"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

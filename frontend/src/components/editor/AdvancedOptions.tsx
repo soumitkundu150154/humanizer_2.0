@@ -23,17 +23,16 @@ export function AdvancedOptions({
 }: AdvancedOptionsProps) {
   const [isExpanded, setIsExpanded] = useState<boolean>(false)
 
-  const enabledCount =
-    (includeAnalysis ? 1 : 0) + (includeAlternatives ? 1 : 0)
+  const enabledCount = (includeAnalysis ? 1 : 0) + (includeAlternatives ? 1 : 0)
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="liquid-glass overflow-hidden rounded-2xl">
       <button
         type="button"
         aria-expanded={isExpanded}
         aria-controls="advanced-options-panel"
         onClick={() => setIsExpanded((prev) => !prev)}
-        className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-zinc-800 transition hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:text-zinc-200 dark:hover:bg-zinc-800/50"
+        className="flex w-full items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-zinc-800 transition hover:bg-white/40 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:text-zinc-200 dark:hover:bg-white/4"
       >
         <span className="flex items-center gap-2">
           <SlidersHorizontal
@@ -42,7 +41,7 @@ export function AdvancedOptions({
           />
           <span>Advanced Intelligence Options</span>
           {enabledCount > 0 && (
-            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+            <span className="animate-spring-pop rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
               {enabledCount} active
             </span>
           )}
@@ -50,7 +49,7 @@ export function AdvancedOptions({
 
         <ChevronDown
           className={joinClasses(
-            'h-4 w-4 text-zinc-500 transition-transform duration-200',
+            'h-4 w-4 text-zinc-500 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
             isExpanded && 'rotate-180',
           )}
           aria-hidden="true"
@@ -60,9 +59,9 @@ export function AdvancedOptions({
       {isExpanded && (
         <div
           id="advanced-options-panel"
-          className="space-y-3 border-t border-zinc-200 p-4 dark:border-zinc-800"
+          className="animate-spring-enter space-y-3 border-t border-zinc-200/70 p-4 dark:border-white/8"
         >
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50/60 p-3 text-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:border-zinc-700">
+          <label className="liquid-glass-subtle spring-press flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-xs hover:border-zinc-300/90 dark:hover:border-white/15">
             <input
               type="checkbox"
               checked={includeAnalysis}
@@ -81,7 +80,7 @@ export function AdvancedOptions({
             </span>
           </label>
 
-          <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-950/50">
+          <div className="liquid-glass-subtle rounded-xl p-3 text-xs">
             <label className="flex cursor-pointer items-start gap-2.5">
               <input
                 type="checkbox"
@@ -104,14 +103,14 @@ export function AdvancedOptions({
             </label>
 
             {includeAlternatives && (
-              <div className="mt-3 flex items-center justify-between border-t border-zinc-200 pt-2.5 dark:border-zinc-800">
+              <div className="animate-spring-enter mt-3 flex items-center justify-between border-t border-zinc-200/70 pt-2.5 dark:border-white/8">
                 <span className="font-medium text-zinc-700 dark:text-zinc-300">
                   Number of alternatives
                 </span>
                 <div
                   role="radiogroup"
                   aria-label="Number of alternatives"
-                  className="inline-flex rounded-md border border-zinc-300 bg-white p-0.5 dark:border-zinc-700 dark:bg-zinc-900"
+                  className="inline-flex rounded-lg border border-zinc-200/90 bg-white/80 p-0.5 dark:border-white/10 dark:bg-zinc-900/80"
                 >
                   {[1, 2].map((count) => {
                     const active = alternativeCount === count
@@ -124,9 +123,9 @@ export function AdvancedOptions({
                         disabled={disabled}
                         onClick={() => onAlternativeCountChange(count)}
                         className={joinClasses(
-                          'rounded px-2.5 py-1 text-xs font-medium transition',
+                          'spring-press rounded-md px-2.5 py-1 text-xs font-medium',
                           active
-                            ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                            ? 'bg-indigo-600 text-white shadow-2xs dark:bg-indigo-500'
                             : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
                         )}
                       >

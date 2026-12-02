@@ -31,10 +31,10 @@ export function WritingControls({
   )
 
   return (
-    <div className="space-y-5 rounded-xl border border-zinc-200 bg-white p-4 shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="liquid-glass space-y-5 rounded-2xl p-4">
       {/* Writing Style */}
       <fieldset disabled={disabled} className="space-y-2.5">
-        <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        <legend className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
           Writing Style
         </legend>
 
@@ -54,12 +54,12 @@ export function WritingControls({
                 disabled={disabled}
                 onClick={() => onStyleChange(option.value)}
                 className={joinClasses(
-                  'rounded-lg border px-2.5 py-2 text-center text-xs font-medium transition',
+                  'spring-press rounded-xl border px-2.5 py-2 text-center text-xs font-medium',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600',
                   'disabled:cursor-not-allowed disabled:opacity-60',
                   active
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-200'
-                    : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:border-zinc-700',
+                    ? 'border-indigo-400/70 bg-indigo-50/90 text-indigo-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_-2px_rgba(79,70,229,0.2)] dark:border-indigo-400/40 dark:bg-indigo-500/20 dark:text-indigo-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
+                    : 'border-zinc-200/80 bg-white/55 text-zinc-700 hover:border-zinc-300 hover:bg-white/85 dark:border-white/8 dark:bg-zinc-950/45 dark:text-zinc-300 dark:hover:border-white/15 dark:hover:bg-zinc-900/70',
                 )}
               >
                 {option.label}
@@ -79,8 +79,11 @@ export function WritingControls({
       </fieldset>
 
       {/* Editing Intensity */}
-      <fieldset disabled={disabled} className="space-y-2.5 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-        <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+      <fieldset
+        disabled={disabled}
+        className="space-y-2.5 border-t border-zinc-200/70 pt-4 dark:border-white/8"
+      >
+        <legend className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
           Editing Intensity
         </legend>
 
@@ -100,12 +103,12 @@ export function WritingControls({
                 disabled={disabled}
                 onClick={() => onIntensityChange(option.value)}
                 className={joinClasses(
-                  'rounded-lg border px-3 py-2 text-center text-xs font-medium transition',
+                  'spring-press rounded-xl border px-3 py-2 text-center text-xs font-medium',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600',
                   'disabled:cursor-not-allowed disabled:opacity-60',
                   active
-                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-200'
-                    : 'border-zinc-200 bg-zinc-50/70 text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-300 dark:hover:border-zinc-700',
+                    ? 'border-indigo-400/70 bg-indigo-50/90 text-indigo-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_2px_8px_-2px_rgba(79,70,229,0.2)] dark:border-indigo-400/40 dark:bg-indigo-500/20 dark:text-indigo-200 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
+                    : 'border-zinc-200/80 bg-white/55 text-zinc-700 hover:border-zinc-300 hover:bg-white/85 dark:border-white/8 dark:bg-zinc-950/45 dark:text-zinc-300 dark:hover:border-white/15 dark:hover:bg-zinc-900/70',
                 )}
               >
                 {option.label}
@@ -125,13 +128,16 @@ export function WritingControls({
       </fieldset>
 
       {/* Preservation Options */}
-      <fieldset disabled={disabled} className="space-y-2.5 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-        <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+      <fieldset
+        disabled={disabled}
+        className="space-y-2.5 border-t border-zinc-200/70 pt-4 dark:border-white/8"
+      >
+        <legend className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
           Preservation Safeguards
         </legend>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50/60 p-3 text-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:border-zinc-700">
+          <label className="liquid-glass-subtle spring-press flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-xs hover:border-zinc-300/90 dark:hover:border-white/15">
             <input
               type="checkbox"
               checked={preserveMeaning}
@@ -149,7 +155,7 @@ export function WritingControls({
             </span>
           </label>
 
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50/60 p-3 text-xs transition hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:border-zinc-700">
+          <label className="liquid-glass-subtle spring-press flex cursor-pointer items-start gap-2.5 rounded-xl p-3 text-xs hover:border-zinc-300/90 dark:hover:border-white/15">
             <input
               type="checkbox"
               checked={preserveCitations}

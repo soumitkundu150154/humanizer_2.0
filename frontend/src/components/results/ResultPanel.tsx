@@ -125,7 +125,7 @@ function ActiveResultBody({
     : 'Improved Version'
 
   return (
-    <>
+    <div className="animate-spring-enter space-y-4">
       <Tabs
         tabs={tabs}
         activeTab={activeTab}
@@ -138,7 +138,7 @@ function ActiveResultBody({
           id="tabpanel-result"
           role="tabpanel"
           aria-labelledby="tab-result"
-          className="space-y-4"
+          className="animate-spring-enter space-y-4"
         >
           {Array.isArray(result.alternatives) &&
             (result.alternatives.length > 0 || alternativesRequested) && (
@@ -151,20 +151,20 @@ function ActiveResultBody({
             )}
 
           {/* Metrics Bar */}
-          <div className="grid grid-cols-3 gap-2 rounded-lg border border-zinc-200 bg-zinc-50/70 p-2.5 text-center text-xs dark:border-zinc-800 dark:bg-zinc-950/50">
+          <div className="liquid-glass-subtle grid grid-cols-3 gap-2 rounded-xl p-2.5 text-center text-xs">
             <div>
               <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                 Original
               </span>
-              <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
+              <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                 {result.word_count.original} words
               </span>
             </div>
-            <div className="border-x border-zinc-200 dark:border-zinc-800">
+            <div className="border-x border-zinc-200/75 dark:border-white/8">
               <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                 {selectedAlternative ? 'Selected' : 'Rewritten'}
               </span>
-              <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
+              <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                 {currentWordCount} words
               </span>
             </div>
@@ -172,7 +172,7 @@ function ActiveResultBody({
               <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
                 Word Delta
               </span>
-              <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
+              <span className="font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                 {formatSignedDelta(wordDelta)}
               </span>
             </div>
@@ -188,7 +188,7 @@ function ActiveResultBody({
               value={editableOutput}
               onChange={(event) => setEditableOutput(event.target.value)}
               rows={10}
-              className="block w-full resize-y rounded-lg border border-zinc-200 bg-zinc-50/40 px-3.5 py-3 text-sm leading-relaxed text-zinc-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-800 dark:bg-zinc-950/60 dark:text-zinc-100 dark:focus:border-indigo-400 dark:focus:bg-zinc-950"
+              className="block w-full resize-y rounded-xl border border-zinc-200/90 bg-white/65 px-3.5 py-3 text-sm leading-relaxed text-zinc-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 focus:border-indigo-500/80 focus:bg-white/95 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-zinc-950/55 dark:text-zinc-100 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)] dark:focus:border-indigo-400/70 dark:focus:bg-zinc-950/85"
             />
           </div>
 
@@ -242,7 +242,7 @@ function ActiveResultBody({
           )}
 
           {result.changes_summary && result.changes_summary.length > 0 && (
-            <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3.5 text-xs dark:border-zinc-800 dark:bg-zinc-950/50">
+            <div className="liquid-glass-subtle rounded-xl p-3.5 text-xs">
               <h3 className="font-semibold text-zinc-800 dark:text-zinc-200">
                 Summary of Refinements
               </h3>
@@ -265,7 +265,7 @@ function ActiveResultBody({
           id="tabpanel-comparison"
           role="tabpanel"
           aria-labelledby="tab-comparison"
-          className="space-y-4"
+          className="animate-spring-enter space-y-4"
         >
           {Array.isArray(result.alternatives) &&
             (result.alternatives.length > 0 || alternativesRequested) && (
@@ -290,6 +290,7 @@ function ActiveResultBody({
           id="tabpanel-analysis"
           role="tabpanel"
           aria-labelledby="tab-analysis"
+          className="animate-spring-enter"
         >
           <AnalysisPanel
             analysis={result.analysis}
@@ -297,7 +298,7 @@ function ActiveResultBody({
           />
         </div>
       )}
-    </>
+    </div>
   )
 }
 
@@ -314,10 +315,10 @@ export function ResultPanel({
   alternativesRequested,
 }: ResultPanelProps) {
   return (
-    <div className="flex flex-col rounded-xl border border-zinc-200 bg-white shadow-2xs dark:border-zinc-800 dark:bg-zinc-900">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+    <div className="liquid-glass flex flex-col overflow-hidden rounded-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200/70 px-4 py-3.5 dark:border-white/8">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <h2 className="text-sm font-semibold tracking-[-0.01em] text-zinc-900 dark:text-zinc-100">
             Refined Output Workspace
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
@@ -326,12 +327,12 @@ export function ResultPanel({
         </div>
 
         {result && (
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
-            <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 capitalize text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+          <div className="animate-spring-pop flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+            <span className="liquid-glass-subtle rounded-lg px-2.5 py-0.5 capitalize text-zinc-700 dark:text-zinc-200">
               {result.style}
             </span>
             {lastIntensity && (
-              <span className="rounded-md border border-zinc-200 bg-zinc-50 px-2 py-0.5 capitalize text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+              <span className="liquid-glass-subtle rounded-lg px-2.5 py-0.5 capitalize text-zinc-700 dark:text-zinc-200">
                 {lastIntensity}
               </span>
             )}
@@ -358,7 +359,7 @@ export function ResultPanel({
           <div
             role="status"
             aria-live="polite"
-            className="flex items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-3.5 text-sm text-indigo-900 dark:border-indigo-900/70 dark:bg-indigo-950/40 dark:text-indigo-200"
+            className="animate-spring-enter flex items-center gap-3 rounded-xl border border-indigo-200/80 bg-indigo-50/75 px-4 py-3.5 text-sm text-indigo-900 backdrop-blur-md dark:border-indigo-400/25 dark:bg-indigo-500/15 dark:text-indigo-200"
           >
             <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
             <div>
@@ -369,12 +370,11 @@ export function ResultPanel({
         )}
 
         {!result && !isLoading && (
-          <div className="rounded-lg border border-dashed border-zinc-300 bg-zinc-50/50 px-5 py-12 text-center dark:border-zinc-700 dark:bg-zinc-950/40">
-            <Sparkles
-              className="mx-auto h-7 w-7 text-zinc-400 dark:text-zinc-500"
-              aria-hidden="true"
-            />
-            <h3 className="mt-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+          <div className="liquid-glass-subtle rounded-xl border-dashed px-5 py-12 text-center">
+            <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50/90 text-indigo-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] dark:bg-indigo-500/15 dark:text-indigo-300">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h3 className="mt-3.5 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
               Ready when your draft is
             </h3>
             <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">

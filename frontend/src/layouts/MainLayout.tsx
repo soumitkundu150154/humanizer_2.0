@@ -30,7 +30,7 @@ export function MainLayout() {
   }
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+    <div className="workspace-backdrop flex min-h-screen text-zinc-900 transition-colors duration-300 dark:text-zinc-100">
       <AppSidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -52,7 +52,7 @@ export function MainLayout() {
           onRefreshApiStatus={refreshApiStatus}
         />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <Outlet
             context={
               {
