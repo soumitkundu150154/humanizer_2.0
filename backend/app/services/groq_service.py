@@ -1,5 +1,6 @@
 import asyncio
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from functools import lru_cache
 import json
 import logging
@@ -308,6 +309,108 @@ class GroqService:
         raise ServiceUnavailableError(
             "The AI provider is temporarily unavailable. Please try again later."
         )
+
+    async def check_connection(self) -> dict[str, Any]:
+        """Verify GROQ_API_KEY and Groq API connectivity without consuming tokens."""
+        checked_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        base: dict[str, Any] = {
+            "provider": "Groq",
+            "model": self.settings.GROQ_MODEL,
+            "checked_at": checked_at,
+        }
+
+        if not self.settings.is_groq_configured:
+            return {
+                **base,
+                "api_configured": False,
+                "api_connected": False,
+                "error_code": "api_not_configured",
+                "error_message": (
+                    "GROQ_API_KEY is missing. Add a valid key in backend/.env "
+                    "and click Refresh API to connect."
+                ),
+            }
+
+        try:
+            client = self._get_client()
+            response = await client.models.list(
+                timeout=min(self.settings.GROQ_TIMEOUT_SECONDS, 15.0)
+            )
+            models = getattr(response, "data", None) or []
+            available_ids = {getattr(item, "id", "") for item in models}
+            if available_ids and self.settings.GROQ_MODEL not in available_ids:
+                return {
+                    **base,
+                    "api_configured": True,
+                    "api_connected": False,
+                    "error_code": "model_not_found",
+                    "error_message": (
+                        f"Configured model '{self.settings.GROQ_MODEL}' was not found "
+                        "among models accessible with this Groq API key."
+                    ),
+                }
+
+            return {
+                **base,
+                "api_configured": True,
+                "api_connected": True,
+                "error_code": None,
+                "error_message": None,
+            }
+        except (groq.AuthenticationError, groq.PermissionDeniedError):
+            return {
+                **base,
+                "api_configured": True,
+                "api_connected": False,
+                "error_code": "invalid_api_key",
+                "error_message": (
+                    "Groq API rejected the configured key (401/403). "
+                    "Update GROQ_API_KEY in backend/.env and click Refresh API."
+                ),
+            }
+        except groq.RateLimitError:
+            return {
+                **base,
+                "api_configured": True,
+                "api_connected": False,
+                "error_code": "rate_limit_exceeded",
+                "error_message": (
+                    "Groq API rate limit reached (429). Wait briefly and refresh again."
+                ),
+            }
+        except groq.APITimeoutError:
+            return {
+                **base,
+                "api_configured": True,
+                "api_connected": False,
+                "error_code": "gateway_timeout",
+                "error_message": "Timed out while verifying connection to Groq API.",
+            }
+        except groq.APIConnectionError:
+            return {
+                **base,
+                "api_configured": True,
+                "api_connected": False,
+                "error_code": "provider_unreachable",
+                "error_message": "Unable to reach Groq API over the network.",
+            }
+        except groq.APIStatusError as exc:
+            return {
+                **base,
+                "api_configured": True,
+                "api_connected": False,
+                "error_code": "provider_error",
+                "error_message": f"Groq API returned HTTP {exc.status_code}.",
+            }
+        except Exception as exc:
+            logger.warning("API connection check failed: %s", type(exc).__name__)
+            return {
+                **base,
+                "api_configured": True,
+                "api_connected": False,
+                "error_code": "connection_check_failed",
+                "error_message": "Unexpected error while verifying Groq API connectivity.",
+            }
 
 
 @lru_cache

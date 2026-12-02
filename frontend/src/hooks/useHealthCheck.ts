@@ -1,30 +1,39 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchHealthStatus } from '../services/api'
-import type { HealthStatus } from '../types/health'
+import { fetchApiConnectionStatus } from '../services/api'
+import type { ApiConnectionStatus } from '../types/health'
 
-interface UseHealthCheckResult {
-  data: HealthStatus | null
+export interface UseHealthCheckResult {
+  data: ApiConnectionStatus | null
   error: string | null
   isLoading: boolean
   refresh: () => void
 }
 
 export function useHealthCheck(): UseHealthCheckResult {
-  const [data, setData] = useState<HealthStatus | null>(null)
+  const [data, setData] = useState<ApiConnectionStatus | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(true)
-  const [trigger, setTrigger] = useState<number>(0)
+  const [requestState, setRequestState] = useState<{
+    trigger: number
+    forceRefresh: boolean
+  }>({ trigger: 0, forceRefresh: false })
 
   const refresh = useCallback(() => {
     setIsLoading(true)
     setError(null)
-    setTrigger((prev) => prev + 1)
+    setRequestState((prev) => ({
+      trigger: prev.trigger + 1,
+      forceRefresh: true,
+    }))
   }, [])
 
   useEffect(() => {
     const controller = new AbortController()
 
-    fetchHealthStatus(controller.signal)
+    fetchApiConnectionStatus({
+      refresh: requestState.forceRefresh,
+      signal: controller.signal,
+    })
       .then((result) => {
         setData(result)
         setError(null)
@@ -35,7 +44,9 @@ export function useHealthCheck(): UseHealthCheckResult {
         }
         setData(null)
         setError(
-          err instanceof Error ? err.message : 'Unable to reach backend API',
+          err instanceof Error
+            ? err.message
+            : 'Unable to reach the Humanly AI backend API.',
         )
       })
       .finally(() => {
@@ -45,7 +56,7 @@ export function useHealthCheck(): UseHealthCheckResult {
       })
 
     return () => controller.abort()
-  }, [trigger])
+  }, [requestState])
 
   return { data, error, isLoading, refresh }
 }

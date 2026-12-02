@@ -265,7 +265,18 @@ function ActiveResultBody({
           id="tabpanel-comparison"
           role="tabpanel"
           aria-labelledby="tab-comparison"
+          className="space-y-4"
         >
+          {Array.isArray(result.alternatives) &&
+            (result.alternatives.length > 0 || alternativesRequested) && (
+              <AlternativeSelector
+                alternatives={result.alternatives}
+                selectedIndex={selectedVersionIdx}
+                onSelect={handleSelectVersion}
+                primaryWordCount={result.word_count.rewritten}
+              />
+            )}
+
           <ComparisonPanel
             originalText={result.original_text}
             rewrittenText={editableOutput}

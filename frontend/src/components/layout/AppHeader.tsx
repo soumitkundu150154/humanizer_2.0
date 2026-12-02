@@ -1,23 +1,30 @@
-import { Menu, Moon, Sun } from 'lucide-react'
+import { Menu, Moon, RefreshCw, Sun } from 'lucide-react'
 import type { ThemeMode } from '../../hooks/useTheme'
-import type { HealthStatus } from '../../types/health'
+import type { ApiConnectionStatus } from '../../types/health'
 import { joinClasses } from '../../utils/cn'
 
 interface AppHeaderProps {
   onOpenSidebar: () => void
   theme: ThemeMode
   onToggleTheme: () => void
-  healthData: HealthStatus | null
-  healthLoading: boolean
+  apiStatus: ApiConnectionStatus | null
+  apiCheckError: string | null
+  apiChecking: boolean
+  onRefreshApiStatus: () => void
 }
 
 export function AppHeader({
   onOpenSidebar,
   theme,
   onToggleTheme,
-  healthData,
-  healthLoading,
+  apiStatus,
+  apiCheckError,
+  apiChecking,
+  onRefreshApiStatus,
 }: AppHeaderProps) {
+  const isConnected = Boolean(apiStatus?.api_connected)
+  const hasApiError = Boolean(apiStatus && !apiStatus.api_connected)
+
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
       <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-6">
@@ -42,34 +49,64 @@ export function AppHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <span
-            className={joinClasses(
-              'hidden items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium sm:inline-flex',
-              healthLoading
-                ? 'border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400'
-                : healthData
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300'
-                  : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300',
-            )}
-          >
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <span
+              title={
+                apiCheckError ??
+                apiStatus?.error_message ??
+                (isConnected
+                  ? `Connected to ${apiStatus?.provider} (${apiStatus?.model})`
+                  : undefined)
+              }
               className={joinClasses(
-                'h-1.5 w-1.5 rounded-full',
-                healthLoading
-                  ? 'bg-zinc-400'
-                  : healthData
-                    ? 'bg-emerald-600 dark:bg-emerald-400'
-                    : 'bg-amber-600 dark:bg-amber-400',
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium',
+                apiChecking
+                  ? 'border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400'
+                  : isConnected
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300'
+                    : hasApiError
+                      ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300'
+                      : 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300',
               )}
-              aria-hidden="true"
-            />
-            {healthLoading
-              ? 'Checking API'
-              : healthData
-                ? 'API Ready'
-                : 'API Offline'}
-          </span>
+            >
+              <span
+                className={joinClasses(
+                  'h-1.5 w-1.5 rounded-full',
+                  apiChecking
+                    ? 'bg-zinc-400'
+                    : isConnected
+                      ? 'bg-emerald-600 dark:bg-emerald-400'
+                      : hasApiError
+                        ? 'bg-rose-600 dark:bg-rose-400'
+                        : 'bg-amber-600 dark:bg-amber-400',
+                )}
+                aria-hidden="true"
+              />
+              {apiChecking
+                ? 'Checking API'
+                : isConnected
+                  ? 'API Connected'
+                  : hasApiError
+                    ? 'API Key Error'
+                    : 'API Offline'}
+            </span>
+
+            <button
+              type="button"
+              onClick={onRefreshApiStatus}
+              disabled={apiChecking}
+              title="Refresh API key and test connection"
+              aria-label="Refresh API key and test connection"
+              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              <RefreshCw
+                className={joinClasses('h-3 w-3', apiChecking && 'animate-spin')}
+                aria-hidden="true"
+              />
+              <span className="hidden md:inline">Refresh API</span>
+            </button>
+          </div>
 
           <button
             type="button"

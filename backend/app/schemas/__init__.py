@@ -1,6 +1,6 @@
 """Pydantic schemas package."""
 
-from app.schemas.health import HealthResponse
+from app.schemas.health import ApiStatusResponse, HealthResponse
 from app.schemas.humanizer import (
     AlternativeRewrite,
     AnalysisDimension,
@@ -29,6 +29,7 @@ from app.schemas.humanizer import (
 __all__ = [
     "AlternativeRewrite",
     "AnalysisDimension",
+    "ApiStatusResponse",
     "ErrorDetail",
     "ErrorResponse",
     "EvaluationStatus",

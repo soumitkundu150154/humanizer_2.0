@@ -1,4 +1,4 @@
-import type { HealthStatus } from '../types/health'
+import type { ApiConnectionStatus, HealthStatus } from '../types/health'
 import type {
   ApiErrorEnvelope,
   HumanizeRequest,
@@ -196,6 +196,65 @@ export async function fetchHealthStatus(
     status: data.status,
     application: data.application,
   }
+}
+
+function isValidApiConnectionStatus(
+  value: unknown,
+): value is ApiConnectionStatus {
+  if (!isRecord(value)) {
+    return false
+  }
+  return (
+    typeof value.backend_status === 'string' &&
+    typeof value.application === 'string' &&
+    typeof value.api_configured === 'boolean' &&
+    typeof value.api_connected === 'boolean' &&
+    typeof value.provider === 'string' &&
+    typeof value.model === 'string' &&
+    typeof value.checked_at === 'string'
+  )
+}
+
+export async function fetchApiConnectionStatus(options?: {
+  refresh?: boolean
+  signal?: AbortSignal
+}): Promise<ApiConnectionStatus> {
+  const refreshFlag = options?.refresh ? 'true' : 'false'
+  let response: Response
+  try {
+    response = await fetch(
+      `${getApiBaseUrl()}/health/api-status?refresh=${refreshFlag}`,
+      {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: options?.signal,
+      },
+    )
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err
+    }
+    throw new ApiClientError({
+      message:
+        'Cannot reach the Humanly AI backend server. Check that FastAPI is running on the configured URL.',
+      isNetworkError: true,
+      code: 'network_error',
+    })
+  }
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response)
+  }
+
+  const data: unknown = await response.json()
+  if (!isValidApiConnectionStatus(data)) {
+    throw new ApiClientError({
+      message: 'Received an unexpected API status format from the server.',
+      code: 'invalid_response',
+    })
+  }
+
+  return data
 }
 
 export async function humanizeText(

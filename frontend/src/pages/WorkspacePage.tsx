@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react'
+import { AlertCircle, RefreshCw, ServerOff, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { AdvancedOptions } from '../components/editor/AdvancedOptions'
@@ -10,6 +10,7 @@ import { StatusMessage } from '../components/ui/StatusMessage'
 import { useHumanize } from '../hooks/useHumanize'
 import type { WorkspaceOutletContext } from '../layouts/MainLayout'
 import type { HumanizeIntensity, WritingStyle } from '../types/humanizer'
+import { joinClasses } from '../utils/cn'
 import { MAX_INPUT_CHARACTERS } from '../utils/writingOptions'
 
 function getLoadingHint(
@@ -29,6 +30,13 @@ function getLoadingHint(
 }
 
 function WorkspaceContent() {
+  const {
+    apiStatus,
+    apiCheckError,
+    apiChecking,
+    onRefreshApiStatus,
+  } = useOutletContext<WorkspaceOutletContext>()
+
   const [text, setText] = useState<string>('')
   const [style, setStyle] = useState<WritingStyle>('professional')
   const [intensity, setIntensity] = useState<HumanizeIntensity>('moderate')
@@ -54,6 +62,10 @@ function WorkspaceContent() {
   const isEmptyOrWhitespace = trimmedLength === 0
   const isOverLimit = trimmedLength > MAX_INPUT_CHARACTERS
   const canSubmit = !isEmptyOrWhitespace && !isOverLimit && !isLoading
+
+  const showApiProblemBanner =
+    !apiChecking &&
+    (apiCheckError !== null || (apiStatus !== null && !apiStatus.api_connected))
 
   const handleTextChange = (nextValue: string) => {
     setText(nextValue)
@@ -114,6 +126,63 @@ function WorkspaceContent() {
           preserving your original meaning, facts, and citations.
         </p>
       </section>
+
+      {/* API Connection & Key Diagnostic Banner */}
+      {showApiProblemBanner && (
+        <div
+          role="alert"
+          className="flex flex-col justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-900 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-200 sm:flex-row sm:items-center"
+        >
+          <div className="flex items-start gap-3">
+            {apiCheckError ? (
+              <ServerOff
+                className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400"
+                aria-hidden="true"
+              />
+            ) : (
+              <AlertCircle
+                className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400"
+                aria-hidden="true"
+              />
+            )}
+
+            <div className="space-y-1">
+              <p className="font-semibold">
+                {apiCheckError
+                  ? 'Backend API Server Unreachable'
+                  : apiStatus?.error_code === 'api_not_configured'
+                    ? 'Groq API Key Not Configured'
+                    : 'Groq API Connection Error'}
+              </p>
+              <p className="text-xs leading-relaxed opacity-90">
+                {apiCheckError ??
+                  apiStatus?.error_message ??
+                  'Unable to verify API connectivity.'}
+              </p>
+              {apiStatus && (
+                <p className="font-mono text-[11px] opacity-80">
+                  Provider: {apiStatus.provider} · Model: {apiStatus.model}
+                  {apiStatus.error_code ? ` · Error: ${apiStatus.error_code}` : ''}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={onRefreshApiStatus}
+            disabled={apiChecking}
+            className="shrink-0"
+          >
+            <RefreshCw
+              className={joinClasses('h-3.5 w-3.5', apiChecking && 'animate-spin')}
+              aria-hidden="true"
+            />
+            Refresh API Key
+          </Button>
+        </div>
+      )}
 
       {/* Main Workspace Grid */}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">

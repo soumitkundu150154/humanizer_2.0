@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   Feather,
@@ -10,28 +11,33 @@ import {
   X,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import type { HealthStatus } from '../../types/health'
+import type { ApiConnectionStatus } from '../../types/health'
 import { joinClasses } from '../../utils/cn'
 
 interface AppSidebarProps {
   isOpen: boolean
   onClose: () => void
   onNewWriting: () => void
-  healthData: HealthStatus | null
-  healthError: string | null
-  healthLoading: boolean
-  onRefreshHealth: () => void
+  apiStatus: ApiConnectionStatus | null
+  apiCheckError: string | null
+  apiChecking: boolean
+  onRefreshApiStatus: () => void
 }
 
 export function AppSidebar({
   isOpen,
   onClose,
   onNewWriting,
-  healthData,
-  healthError,
-  healthLoading,
-  onRefreshHealth,
+  apiStatus,
+  apiCheckError,
+  apiChecking,
+  onRefreshApiStatus,
 }: AppSidebarProps) {
+  const isConnected = Boolean(apiStatus?.api_connected)
+  const hasApiError = Boolean(apiStatus && !apiStatus.api_connected)
+  const errorText =
+    apiCheckError ?? apiStatus?.error_message ?? null
+
   return (
     <>
       {isOpen && (
@@ -140,38 +146,49 @@ export function AppSidebar({
         </nav>
 
         <div className="border-t border-zinc-200 p-3 dark:border-zinc-800">
-          <div className="rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="space-y-2 rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-900">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+              <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
                 API Connection
               </span>
               <button
                 type="button"
-                onClick={onRefreshHealth}
-                disabled={healthLoading}
-                aria-label="Refresh backend connection status"
-                className="rounded p-1 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800 disabled:opacity-50 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                onClick={onRefreshApiStatus}
+                disabled={apiChecking}
+                aria-label="Refresh API key and check connection"
+                className="inline-flex items-center gap-1 rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[11px] font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
               >
                 <RefreshCw
-                  className={joinClasses('h-3 w-3', healthLoading && 'animate-spin')}
+                  className={joinClasses('h-3 w-3', apiChecking && 'animate-spin')}
                   aria-hidden="true"
                 />
+                <span>{apiChecking ? 'Checking' : 'Refresh'}</span>
               </button>
             </div>
 
-            <div className="mt-1.5 flex items-center gap-2 text-xs">
-              {healthLoading ? (
+            <div className="flex items-center gap-2 text-xs">
+              {apiChecking ? (
                 <span className="text-zinc-500 dark:text-zinc-400">
-                  Checking API...
+                  Verifying API key...
                 </span>
-              ) : healthData ? (
+              ) : isConnected ? (
                 <>
                   <CheckCircle2
                     className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
                     aria-hidden="true"
                   />
                   <span className="truncate font-medium text-emerald-700 dark:text-emerald-300">
-                    Connected · {healthData.status}
+                    Connected ({apiStatus?.provider})
+                  </span>
+                </>
+              ) : hasApiError ? (
+                <>
+                  <AlertTriangle
+                    className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate font-medium text-rose-700 dark:text-rose-300">
+                    API Error ({apiStatus?.error_code ?? 'failed'})
                   </span>
                 </>
               ) : (
@@ -180,15 +197,24 @@ export function AppSidebar({
                     className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
                     aria-hidden="true"
                   />
-                  <span
-                    className="truncate font-medium text-amber-700 dark:text-amber-300"
-                    title={healthError ?? 'Backend offline'}
-                  >
+                  <span className="truncate font-medium text-amber-700 dark:text-amber-300">
                     Backend offline
                   </span>
                 </>
               )}
             </div>
+
+            {apiStatus && (
+              <p className="truncate font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
+                {apiStatus.model}
+              </p>
+            )}
+
+            {!apiChecking && errorText && (
+              <p className="rounded bg-rose-50 px-2 py-1.5 text-[11px] leading-snug text-rose-800 dark:bg-rose-950/50 dark:text-rose-200">
+                {errorText}
+              </p>
+            )}
           </div>
         </div>
       </aside>
