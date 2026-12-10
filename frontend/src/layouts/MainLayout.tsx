@@ -7,6 +7,10 @@ import { useHealthCheck } from '../hooks/useHealthCheck'
 import { useHumanize } from '../hooks/useHumanize'
 import { useMeaningMatch } from '../hooks/useMeaningMatch'
 import { useTheme } from '../hooks/useTheme'
+import {
+  type UseWorkflowPipelineResult,
+  useWorkflowPipeline,
+} from '../hooks/useWorkflowPipeline'
 import type { ApiConnectionStatus } from '../types/health'
 import type {
   HumanizeIntensity,
@@ -98,6 +102,7 @@ export interface WorkspaceOutletContext {
     reset: () => void
     clearError: () => void
   }
+  workflowPipeline: UseWorkflowPipelineResult
   openInMeaningMatcher: (payload: {
     textA: string
     textB: string
@@ -126,6 +131,8 @@ export function MainLayout() {
 
   const humanizeHook = useHumanize()
   const meaningMatchHook = useMeaningMatch()
+  const workflowPipeline = useWorkflowPipeline()
+  const { reset: resetWorkflowHook } = workflowPipeline
   const {
     submit: submitHumanize,
     submitShorten,
@@ -180,6 +187,7 @@ export function MainLayout() {
 
   const handleNewWriting = () => {
     resetHumanizeHook()
+    resetWorkflowHook()
     setWorkspace(DEFAULT_WORKSPACE_STATE)
     setResetKey((prev) => prev + 1)
     navigate('/')
@@ -263,6 +271,7 @@ export function MainLayout() {
                 matcher,
                 setMatcher,
                 meaningMatch: meaningMatchHook,
+                workflowPipeline,
                 openInMeaningMatcher,
               } satisfies WorkspaceOutletContext
             }

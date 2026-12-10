@@ -4,6 +4,7 @@ import {
   RefreshCw,
   ServerOff,
   Sparkles,
+  Workflow,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
@@ -11,6 +12,7 @@ import { AdvancedOptions } from '../components/editor/AdvancedOptions'
 import { WritingControls } from '../components/editor/WritingControls'
 import { WritingEditor } from '../components/editor/WritingEditor'
 import { ResultPanel } from '../components/results/ResultPanel'
+import { WorkflowPipelinePanel } from '../components/results/WorkflowPipelinePanel'
 import { Button } from '../components/ui/Button'
 import { StatusMessage } from '../components/ui/StatusMessage'
 import type { WorkspaceOutletContext } from '../layouts/MainLayout'
@@ -24,6 +26,9 @@ function getLoadingHint(
   includeAnalysis: boolean,
   includeAlternatives: boolean,
 ): string {
+  if (mode === 'workflow') {
+    return 'Running 4-step workflow: Compress -> Compare -> Re-humanize -> Compare...'
+  }
   if (mode === 'shorten') {
     return compareMeaning
       ? 'Shortening text with AI and verifying meaning preservation via Meaning Matcher...'
@@ -50,6 +55,7 @@ function WorkspaceContent() {
     workspace,
     setWorkspace,
     humanize,
+    workflowPipeline,
     openInMeaningMatcher,
   } = useOutletContext<WorkspaceOutletContext>()
 
@@ -87,7 +93,8 @@ function WorkspaceContent() {
   const trimmedLength = text.trim().length
   const isEmptyOrWhitespace = trimmedLength === 0
   const isOverLimit = trimmedLength > MAX_INPUT_CHARACTERS
-  const canSubmit = !isEmptyOrWhitespace && !isOverLimit && !isLoading
+  const isBusy = isLoading || Boolean(workflowPipeline.pipeline?.isRunning)
+  const canSubmit = !isEmptyOrWhitespace && !isOverLimit && !isBusy
 
   const showApiProblemBanner =
     !apiChecking &&
@@ -118,6 +125,17 @@ function WorkspaceContent() {
     }
 
     setValidationError(null)
+    if (mode === 'workflow') {
+      await workflowPipeline.run({
+        text,
+        style,
+        shorten_level: shortenLevel,
+        intensity,
+        preserve_meaning: preserveMeaning,
+        preserve_citations: preserveCitations,
+      })
+      return
+    }
     if (mode === 'shorten') {
       await submitShorten({
         text,
@@ -151,7 +169,7 @@ function WorkspaceContent() {
     <div className="animate-spring-enter space-y-6">
       {/* Screen reader status announcements */}
       <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-        {announcement}
+        {mode === 'workflow' ? workflowPipeline.announcement : announcement}
       </div>
 
       {/* Welcome & Intro */}
@@ -238,7 +256,7 @@ function WorkspaceContent() {
                 void runHumanize()
               }
             }}
-            disabled={isLoading}
+            disabled={isBusy}
           />
 
           <WritingControls
@@ -270,7 +288,7 @@ function WorkspaceContent() {
             onPreserveCitationsChange={(checked) =>
               setWorkspace((prev) => ({ ...prev, preserveCitations: checked }))
             }
-            disabled={isLoading}
+            disabled={isBusy}
           />
 
           {mode === 'humanize' && (
@@ -290,7 +308,7 @@ function WorkspaceContent() {
               onAlternativeCountChange={(count) =>
                 setWorkspace((prev) => ({ ...prev, alternativeCount: count }))
               }
-              disabled={isLoading}
+              disabled={isBusy}
             />
           )}
 
@@ -313,58 +331,76 @@ function WorkspaceContent() {
             <Button
               type="submit"
               variant="primary"
-              isLoading={isLoading}
+              isLoading={isBusy}
               disabled={!canSubmit}
               className="w-full sm:w-auto"
             >
-              {!isLoading &&
-                (mode === 'shorten' ? (
+              {!isBusy &&
+                (mode === 'workflow' ? (
+                  <Workflow className="h-4 w-4" aria-hidden="true" />
+                ) : mode === 'shorten' ? (
                   <Minimize2 className="h-4 w-4" aria-hidden="true" />
                 ) : (
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 ))}
-              {isLoading
-                ? mode === 'shorten'
-                  ? 'Shortening text...'
-                  : 'Refining writing...'
-                : mode === 'shorten'
-                  ? 'Shorten & compare'
-                  : 'Improve writing'}
+              {isBusy
+                ? mode === 'workflow'
+                  ? 'Running 4-step workflow...'
+                  : mode === 'shorten'
+                    ? 'Shortening text...'
+                    : 'Refining writing...'
+                : mode === 'workflow'
+                  ? 'Run 4-step workflow'
+                  : mode === 'shorten'
+                    ? 'Shorten & compare'
+                    : 'Improve writing'}
             </Button>
           </div>
         </form>
 
         <div className="xl:col-span-6">
-          <ResultPanel
-            result={result}
-            lastIntensity={lastIntensity}
-            isLoading={isLoading}
-            loadingHint={getLoadingHint(
-              mode,
-              compareMeaning,
-              includeAnalysis,
-              includeAlternatives,
-            )}
-            error={error}
-            onDismissError={clearError}
-            onRewriteAgain={() => void runHumanize()}
-            onReset={reset}
-            canRewriteAgain={canSubmit}
-            alternativesRequested={mode === 'humanize' && includeAlternatives}
-            activeTab={resultTab}
-            onActiveTabChange={(tab) =>
-              setWorkspace((prev) => ({ ...prev, resultTab: tab }))
-            }
-            selectedVersionIdx={selectedVersionIdx}
-            onSelectedVersionIdxChange={(idx) =>
-              setWorkspace((prev) => ({ ...prev, selectedVersionIdx: idx }))
-            }
-            editableOutput={editableOutput}
-            onEditableOutputChange={(nextOutput) =>
-              setWorkspace((prev) => ({ ...prev, editableOutput: nextOutput }))
-            }
-            onOpenInMeaningMatcher={openInMeaningMatcher}
-          />
+          {mode === 'workflow' ? (
+            <WorkflowPipelinePanel
+              pipeline={workflowPipeline.pipeline}
+              error={workflowPipeline.error}
+              onDismissError={workflowPipeline.clearError}
+              onRunAgain={() => void runHumanize()}
+              onReset={workflowPipeline.reset}
+              canRunAgain={canSubmit}
+              onOpenInMeaningMatcher={openInMeaningMatcher}
+            />
+          ) : (
+            <ResultPanel
+              result={result}
+              lastIntensity={lastIntensity}
+              isLoading={isLoading}
+              loadingHint={getLoadingHint(
+                mode,
+                compareMeaning,
+                includeAnalysis,
+                includeAlternatives,
+              )}
+              error={error}
+              onDismissError={clearError}
+              onRewriteAgain={() => void runHumanize()}
+              onReset={reset}
+              canRewriteAgain={canSubmit}
+              alternativesRequested={mode === 'humanize' && includeAlternatives}
+              activeTab={resultTab}
+              onActiveTabChange={(tab) =>
+                setWorkspace((prev) => ({ ...prev, resultTab: tab }))
+              }
+              selectedVersionIdx={selectedVersionIdx}
+              onSelectedVersionIdxChange={(idx) =>
+                setWorkspace((prev) => ({ ...prev, selectedVersionIdx: idx }))
+              }
+              editableOutput={editableOutput}
+              onEditableOutputChange={(nextOutput) =>
+                setWorkspace((prev) => ({ ...prev, editableOutput: nextOutput }))
+              }
+              onOpenInMeaningMatcher={openInMeaningMatcher}
+            />
+          )}
         </div>
       </div>
     </div>

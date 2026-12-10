@@ -11,7 +11,38 @@ export type PreservationStatus = 'passed' | 'review' | 'unavailable'
 
 export type EvaluationStatus = 'completed' | 'unavailable'
 
-export type RewriteMode = 'humanize' | 'shorten'
+export type RewriteMode = 'humanize' | 'shorten' | 'workflow'
+
+export type WorkflowStepKey =
+  | 'compress'
+  | 'compare_initial'
+  | 'humanize'
+  | 'compare_final'
+
+export type WorkflowStepStatus = 'pending' | 'running' | 'completed' | 'failed'
+
+export interface WorkflowStepState {
+  key: WorkflowStepKey
+  stepNumber: 1 | 2 | 3 | 4
+  title: string
+  description: string
+  status: WorkflowStepStatus
+  errorMessage?: string | null
+}
+
+export interface WorkflowPipelineState {
+  originalText: string
+  style: WritingStyle
+  shortenLevel: ShortenLevel
+  intensity: HumanizeIntensity
+  steps: WorkflowStepState[]
+  compressedResult: ShortenResponse | null
+  initialComparison: MeaningMatchResponse | null
+  humanizedResult: HumanizeResponse | null
+  finalComparison: MeaningMatchResponse | null
+  isRunning: boolean
+  isComplete: boolean
+}
 
 export type ResultTab = 'result' | 'comparison' | 'analysis'
 
@@ -143,6 +174,15 @@ export interface ShortenRequest {
   preserve_meaning: boolean
   preserve_citations: boolean
   compare_meaning: boolean
+}
+
+export interface WorkflowRequest {
+  text: string
+  style: WritingStyle
+  shorten_level: ShortenLevel
+  intensity: HumanizeIntensity
+  preserve_meaning: boolean
+  preserve_citations: boolean
 }
 
 export interface ShortenResponse {
