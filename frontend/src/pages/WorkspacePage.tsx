@@ -27,7 +27,7 @@ function getLoadingHint(
   includeAlternatives: boolean,
 ): string {
   if (mode === 'workflow') {
-    return 'Running 4-step workflow: Compress -> Compare -> Re-humanize -> Compare...'
+    return 'Running 4-step workflow: Compress -> Compare Original -> Humanize -> Compare Original...'
   }
   if (mode === 'shorten') {
     return compareMeaning

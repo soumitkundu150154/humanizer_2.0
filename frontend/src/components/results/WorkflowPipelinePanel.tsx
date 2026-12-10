@@ -99,7 +99,7 @@ export function WorkflowPipelinePanel({
             4-Step Compress &amp; Humanize Workflow
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
-            Compress → Compare Original → Re-humanize → Compare Compressed.
+            Compress → Compare Original → Humanize → Compare Original.
           </p>
         </div>
 
@@ -173,10 +173,10 @@ export function WorkflowPipelinePanel({
               </li>
               <li className="liquid-glass-subtle rounded-xl px-3 py-2">
                 <strong className="text-zinc-800 dark:text-zinc-200">
-                  4. Compare vs. Compressed
+                  4. Compare vs. Original
                 </strong>
                 <span className="mt-0.5 block text-zinc-500 dark:text-zinc-400">
-                  Verifies final draft against Step 1.
+                  Verifies final humanized draft against the original text.
                 </span>
               </li>
             </ol>
@@ -457,7 +457,7 @@ export function WorkflowPipelinePanel({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
-                      Step 4 Result · Compressed vs. Final Humanized Check
+                      Step 4 Result · Original vs. Final Humanized Check
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <button
@@ -483,8 +483,7 @@ export function WorkflowPipelinePanel({
                         size="sm"
                         onClick={() =>
                           onOpenInMeaningMatcher({
-                            textA:
-                              pipeline.compressedResult?.rewritten_text ?? '',
+                            textA: pipeline.originalText,
                             textB:
                               pipeline.humanizedResult?.rewritten_text ?? '',
                             preloadedResult: pipeline.finalComparison,
@@ -499,14 +498,14 @@ export function WorkflowPipelinePanel({
 
                   <MeaningMatchCard
                     match={pipeline.finalComparison}
-                    title="Step 4 · Compressed (Step 1) vs. Humanized (Step 3)"
-                    labelA="Compressed"
+                    title="Step 4 · Original vs. Final Humanized (Step 3)"
+                    labelA="Original"
                     labelB="Humanized"
                   />
 
                   {showFinalDiff && (
                     <ComparisonPanel
-                      originalText={pipeline.compressedResult.rewritten_text}
+                      originalText={pipeline.originalText}
                       rewrittenText={pipeline.humanizedResult.rewritten_text}
                       versionLabel="Final Humanized (Step 3)"
                     />

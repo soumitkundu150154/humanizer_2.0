@@ -139,7 +139,7 @@ export function WritingControls({
 
         <p className="text-xs leading-relaxed text-zinc-600 dark:text-slate-400">
           {mode === 'workflow'
-            ? 'Live step-by-step pipeline: Compress paragraph -> Compare vs. original -> Re-humanize compressed draft -> Compare final vs. compressed.'
+            ? 'Live step-by-step pipeline: Compress paragraph -> Compare vs. original -> Humanize compressed draft -> Compare final vs. original.'
             : mode === 'shorten'
               ? 'Condense your text with AI and verify that the shortened version still preserves the original meaning.'
               : 'Refine flow, clarity, and tone with optional analysis and alternative phrasings.'}

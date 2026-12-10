@@ -41,9 +41,9 @@ function buildInitialSteps(): WorkflowStepState[] {
     {
       key: 'compare_final',
       stepNumber: 4,
-      title: 'Compare vs. Compressed',
+      title: 'Compare vs. Original',
       description:
-        'Verifying that re-humanized output matches the Step 1 compressed text.',
+        'Verifying that final re-humanized output preserves the original meaning.',
       status: 'pending',
     },
   ]
@@ -220,13 +220,13 @@ export function useWorkflowPipeline(): UseWorkflowPipelineResult {
           : prev,
       )
       setAnnouncement(
-        'Step 3 complete. Step 4 of 4 started: comparing re-humanized output with compressed text.',
+        'Step 3 complete. Step 4 of 4 started: comparing final re-humanized output with original text.',
       )
 
-      // Step 4: Compare Step 1 Compressed vs. Step 3 Re-humanized
+      // Step 4: Compare Original Text vs. Step 3 Final Re-humanized
       const finalComparison = await compareMeaning(
         {
-          text_a: compressed.rewritten_text,
+          text_a: request.text,
           text_b: humanized.rewritten_text,
           preserve_citations: request.preserve_citations,
         },

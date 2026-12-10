@@ -58,7 +58,7 @@ describe('WorkflowPipelinePanel component rendering', () => {
 
     assert.match(html, /Automated 4-Step Pipeline Ready/)
     assert.match(html, /1\. Compress Paragraph/)
-    assert.match(html, /4\. Compare vs\. Compressed/)
+    assert.match(html, /4\. Compare vs\. Original/)
   })
 
   it('renders progressive step status and final 4-step outputs with copy buttons', () => {
@@ -95,8 +95,8 @@ describe('WorkflowPipelinePanel component rendering', () => {
             {
               key: 'compare_final',
               stepNumber: 4,
-              title: 'Compare vs. Compressed',
-              description: 'Checking compressed vs final.',
+              title: 'Compare vs. Original',
+              description: 'Checking original vs final.',
               status: 'completed',
             },
           ],
@@ -187,7 +187,7 @@ describe('WorkflowPipelinePanel component rendering', () => {
     assert.match(html, /Step 2 Result · Original vs\. Compressed Meaning Check/)
     assert.match(html, /Step 3 Result · Re-humanized Output/)
     assert.match(html, /Copy humanized text/)
-    assert.match(html, /Step 4 Result · Compressed vs\. Final Humanized Check/)
+    assert.match(html, /Step 4 Result · Original vs\. Final Humanized Check/)
     assert.match(html, /Final Humanized \(Step 3\)/)
   })
 })
