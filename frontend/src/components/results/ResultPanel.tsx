@@ -11,14 +11,16 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import type { ApiClientError } from '../../services/api'
 import type {
   HumanizeIntensity,
   HumanizeResponse,
+  MeaningMatchResponse,
+  ResultTab,
 } from '../../types/humanizer'
 import { countWords, formatSignedDelta } from '../../utils/writingOptions'
 import { Button } from '../ui/Button'
+import { CopyButton } from '../ui/CopyButton'
 import { StatusMessage } from '../ui/StatusMessage'
 import { Tabs, type TabItem } from '../ui/Tabs'
 import { TiltCard } from '../ui/TiltCard'
@@ -27,8 +29,6 @@ import { AnalysisPanel } from './AnalysisPanel'
 import { ComparisonPanel } from './ComparisonPanel'
 import { MeaningMatchCard } from './MeaningMatchCard'
 import { PreservationWarnings } from './PreservationWarnings'
-
-type ResultTab = 'result' | 'comparison' | 'analysis'
 
 interface ResultPanelProps {
   result: HumanizeResponse | null
@@ -41,6 +41,17 @@ interface ResultPanelProps {
   onReset: () => void
   canRewriteAgain: boolean
   alternativesRequested: boolean
+  activeTab: ResultTab
+  onActiveTabChange: (tab: ResultTab) => void
+  selectedVersionIdx: number
+  onSelectedVersionIdxChange: (idx: number) => void
+  editableOutput: string
+  onEditableOutputChange: (value: string) => void
+  onOpenInMeaningMatcher: (payload: {
+    textA: string
+    textB: string
+    preloadedResult?: MeaningMatchResponse | null
+  }) => void
 }
 
 interface ActiveResultBodyProps {
@@ -50,6 +61,17 @@ interface ActiveResultBodyProps {
   onReset: () => void
   canRewriteAgain: boolean
   alternativesRequested: boolean
+  activeTab: ResultTab
+  onActiveTabChange: (tab: ResultTab) => void
+  selectedVersionIdx: number
+  onSelectedVersionIdxChange: (idx: number) => void
+  editableOutput: string
+  onEditableOutputChange: (value: string) => void
+  onOpenInMeaningMatcher: (payload: {
+    textA: string
+    textB: string
+    preloadedResult?: MeaningMatchResponse | null
+  }) => void
 }
 
 function ActiveResultBody({
@@ -59,13 +81,14 @@ function ActiveResultBody({
   onReset,
   canRewriteAgain,
   alternativesRequested,
+  activeTab,
+  onActiveTabChange,
+  selectedVersionIdx,
+  onSelectedVersionIdxChange,
+  editableOutput,
+  onEditableOutputChange,
+  onOpenInMeaningMatcher,
 }: ActiveResultBodyProps) {
-  const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<ResultTab>('result')
-  const [selectedVersionIdx, setSelectedVersionIdx] = useState<number>(-1)
-  const [editableOutput, setEditableOutput] = useState<string>(
-    result.rewritten_text,
-  )
   const [copyFeedback, setCopyFeedback] = useState<{
     status: 'success' | 'error'
     message: string
@@ -77,12 +100,12 @@ function ActiveResultBody({
       : null
 
   const handleSelectVersion = (nextIdx: number) => {
-    setSelectedVersionIdx(nextIdx)
+    onSelectedVersionIdxChange(nextIdx)
     const nextText =
       nextIdx >= 0 && result.alternatives?.[nextIdx]
         ? result.alternatives[nextIdx].rewritten_text
         : result.rewritten_text
-    setEditableOutput(nextText)
+    onEditableOutputChange(nextText)
     setCopyFeedback(null)
   }
 
@@ -134,7 +157,7 @@ function ActiveResultBody({
       <Tabs
         tabs={tabs}
         activeTab={activeTab}
-        onChange={setActiveTab}
+        onChange={onActiveTabChange}
         ariaLabel="Result workspace views"
       />
 
@@ -184,16 +207,30 @@ function ActiveResultBody({
           </div>
 
           {/* Editable & Selectable Output */}
-          <div>
-            <label htmlFor="rewritten-output-editor" className="sr-only">
-              Improved text output
-            </label>
+          <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white/65 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] dark:border-white/10 dark:bg-zinc-950/55 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)]">
+            <div className="flex items-center justify-between border-b border-zinc-200/70 bg-white/45 px-3.5 py-2 dark:border-white/8 dark:bg-white/[0.02]">
+              <label
+                htmlFor="rewritten-output-editor"
+                className="text-xs font-semibold text-zinc-700 dark:text-zinc-300"
+              >
+                {result.shorten_level ? 'Shortened Text' : 'Improved Text'}
+              </label>
+              <CopyButton
+                text={editableOutput}
+                label="Copy text"
+                ariaLabel={
+                  result.shorten_level
+                    ? 'Copy shortened text'
+                    : 'Copy improved text'
+                }
+              />
+            </div>
             <textarea
               id="rewritten-output-editor"
               value={editableOutput}
-              onChange={(event) => setEditableOutput(event.target.value)}
+              onChange={(event) => onEditableOutputChange(event.target.value)}
               rows={10}
-              className="block w-full resize-y rounded-xl border border-zinc-200/90 bg-white/65 px-3.5 py-3 text-sm leading-relaxed text-zinc-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 focus:border-indigo-500/80 focus:bg-white/95 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-zinc-950/55 dark:text-zinc-100 dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.28)] dark:focus:border-indigo-400/70 dark:focus:bg-zinc-950/85"
+              className="block w-full resize-y bg-transparent px-3.5 py-3 text-sm leading-relaxed text-zinc-900 transition-all duration-200 focus:bg-white/95 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:text-zinc-100 dark:focus:bg-zinc-950/85"
             />
           </div>
 
@@ -213,7 +250,9 @@ function ActiveResultBody({
                 )}
                 {copyFeedback?.status === 'success'
                   ? 'Copied'
-                  : 'Copy improved text'}
+                  : result.shorten_level
+                    ? 'Copy shortened text'
+                    : 'Copy improved text'}
               </Button>
 
               <Button
@@ -230,12 +269,10 @@ function ActiveResultBody({
                 variant="secondary"
                 size="sm"
                 onClick={() =>
-                  navigate('/meaning-matcher', {
-                    state: {
-                      textA: result.original_text,
-                      textB: editableOutput,
-                      preloadedResult: result.meaning_match ?? null,
-                    },
+                  onOpenInMeaningMatcher({
+                    textA: result.original_text,
+                    textB: editableOutput,
+                    preloadedResult: result.meaning_match ?? null,
                   })
                 }
                 disabled={isLoading}
@@ -345,6 +382,13 @@ export function ResultPanel({
   onReset,
   canRewriteAgain,
   alternativesRequested,
+  activeTab,
+  onActiveTabChange,
+  selectedVersionIdx,
+  onSelectedVersionIdxChange,
+  editableOutput,
+  onEditableOutputChange,
+  onOpenInMeaningMatcher,
 }: ResultPanelProps) {
   return (
     <TiltCard
@@ -445,6 +489,13 @@ export function ResultPanel({
             onReset={onReset}
             canRewriteAgain={canRewriteAgain}
             alternativesRequested={alternativesRequested}
+            activeTab={activeTab}
+            onActiveTabChange={onActiveTabChange}
+            selectedVersionIdx={selectedVersionIdx}
+            onSelectedVersionIdxChange={onSelectedVersionIdxChange}
+            editableOutput={editableOutput}
+            onEditableOutputChange={onEditableOutputChange}
+            onOpenInMeaningMatcher={onOpenInMeaningMatcher}
           />
         )}
       </div>

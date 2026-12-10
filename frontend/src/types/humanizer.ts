@@ -13,6 +13,8 @@ export type EvaluationStatus = 'completed' | 'unavailable'
 
 export type RewriteMode = 'humanize' | 'shorten'
 
+export type ResultTab = 'result' | 'comparison' | 'analysis'
+
 export type ShortenLevel = 'light' | 'moderate' | 'concise'
 
 export type MeaningMatchVerdict =

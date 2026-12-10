@@ -13,14 +13,8 @@ import { WritingEditor } from '../components/editor/WritingEditor'
 import { ResultPanel } from '../components/results/ResultPanel'
 import { Button } from '../components/ui/Button'
 import { StatusMessage } from '../components/ui/StatusMessage'
-import { useHumanize } from '../hooks/useHumanize'
 import type { WorkspaceOutletContext } from '../layouts/MainLayout'
-import type {
-  HumanizeIntensity,
-  RewriteMode,
-  ShortenLevel,
-  WritingStyle,
-} from '../types/humanizer'
+import type { RewriteMode } from '../types/humanizer'
 import { joinClasses } from '../utils/cn'
 import { MAX_INPUT_CHARACTERS } from '../utils/writingOptions'
 
@@ -53,19 +47,29 @@ function WorkspaceContent() {
     apiCheckError,
     apiChecking,
     onRefreshApiStatus,
+    workspace,
+    setWorkspace,
+    humanize,
+    openInMeaningMatcher,
   } = useOutletContext<WorkspaceOutletContext>()
 
-  const [text, setText] = useState<string>('')
-  const [mode, setMode] = useState<RewriteMode>('humanize')
-  const [style, setStyle] = useState<WritingStyle>('professional')
-  const [intensity, setIntensity] = useState<HumanizeIntensity>('moderate')
-  const [shortenLevel, setShortenLevel] = useState<ShortenLevel>('moderate')
-  const [compareMeaning, setCompareMeaning] = useState<boolean>(true)
-  const [preserveMeaning, setPreserveMeaning] = useState<boolean>(true)
-  const [preserveCitations, setPreserveCitations] = useState<boolean>(true)
-  const [includeAnalysis, setIncludeAnalysis] = useState<boolean>(false)
-  const [includeAlternatives, setIncludeAlternatives] = useState<boolean>(false)
-  const [alternativeCount, setAlternativeCount] = useState<number>(1)
+  const {
+    text,
+    mode,
+    style,
+    intensity,
+    shortenLevel,
+    compareMeaning,
+    preserveMeaning,
+    preserveCitations,
+    includeAnalysis,
+    includeAlternatives,
+    alternativeCount,
+    resultTab,
+    selectedVersionIdx,
+    editableOutput,
+  } = workspace
+
   const [validationError, setValidationError] = useState<string | null>(null)
 
   const {
@@ -78,7 +82,7 @@ function WorkspaceContent() {
     submitShorten,
     reset,
     clearError,
-  } = useHumanize()
+  } = humanize
 
   const trimmedLength = text.trim().length
   const isEmptyOrWhitespace = trimmedLength === 0
@@ -90,14 +94,14 @@ function WorkspaceContent() {
     (apiCheckError !== null || (apiStatus !== null && !apiStatus.api_connected))
 
   const handleTextChange = (nextValue: string) => {
-    setText(nextValue)
+    setWorkspace((prev) => ({ ...prev, text: nextValue }))
     if (validationError) {
       setValidationError(null)
     }
   }
 
   const handleClearEditor = () => {
-    setText('')
+    setWorkspace((prev) => ({ ...prev, text: '' }))
     setValidationError(null)
   }
 
@@ -239,30 +243,53 @@ function WorkspaceContent() {
 
           <WritingControls
             mode={mode}
-            onModeChange={setMode}
+            onModeChange={(nextMode) =>
+              setWorkspace((prev) => ({ ...prev, mode: nextMode }))
+            }
             style={style}
-            onStyleChange={setStyle}
+            onStyleChange={(nextStyle) =>
+              setWorkspace((prev) => ({ ...prev, style: nextStyle }))
+            }
             intensity={intensity}
-            onIntensityChange={setIntensity}
+            onIntensityChange={(nextIntensity) =>
+              setWorkspace((prev) => ({ ...prev, intensity: nextIntensity }))
+            }
             shortenLevel={shortenLevel}
-            onShortenLevelChange={setShortenLevel}
+            onShortenLevelChange={(nextLevel) =>
+              setWorkspace((prev) => ({ ...prev, shortenLevel: nextLevel }))
+            }
             compareMeaning={compareMeaning}
-            onCompareMeaningChange={setCompareMeaning}
+            onCompareMeaningChange={(checked) =>
+              setWorkspace((prev) => ({ ...prev, compareMeaning: checked }))
+            }
             preserveMeaning={preserveMeaning}
-            onPreserveMeaningChange={setPreserveMeaning}
+            onPreserveMeaningChange={(checked) =>
+              setWorkspace((prev) => ({ ...prev, preserveMeaning: checked }))
+            }
             preserveCitations={preserveCitations}
-            onPreserveCitationsChange={setPreserveCitations}
+            onPreserveCitationsChange={(checked) =>
+              setWorkspace((prev) => ({ ...prev, preserveCitations: checked }))
+            }
             disabled={isLoading}
           />
 
           {mode === 'humanize' && (
             <AdvancedOptions
               includeAnalysis={includeAnalysis}
-              onIncludeAnalysisChange={setIncludeAnalysis}
+              onIncludeAnalysisChange={(checked) =>
+                setWorkspace((prev) => ({ ...prev, includeAnalysis: checked }))
+              }
               includeAlternatives={includeAlternatives}
-              onIncludeAlternativesChange={setIncludeAlternatives}
+              onIncludeAlternativesChange={(checked) =>
+                setWorkspace((prev) => ({
+                  ...prev,
+                  includeAlternatives: checked,
+                }))
+              }
               alternativeCount={alternativeCount}
-              onAlternativeCountChange={setAlternativeCount}
+              onAlternativeCountChange={(count) =>
+                setWorkspace((prev) => ({ ...prev, alternativeCount: count }))
+              }
               disabled={isLoading}
             />
           )}
@@ -324,6 +351,19 @@ function WorkspaceContent() {
             onReset={reset}
             canRewriteAgain={canSubmit}
             alternativesRequested={mode === 'humanize' && includeAlternatives}
+            activeTab={resultTab}
+            onActiveTabChange={(tab) =>
+              setWorkspace((prev) => ({ ...prev, resultTab: tab }))
+            }
+            selectedVersionIdx={selectedVersionIdx}
+            onSelectedVersionIdxChange={(idx) =>
+              setWorkspace((prev) => ({ ...prev, selectedVersionIdx: idx }))
+            }
+            editableOutput={editableOutput}
+            onEditableOutputChange={(nextOutput) =>
+              setWorkspace((prev) => ({ ...prev, editableOutput: nextOutput }))
+            }
+            onOpenInMeaningMatcher={openInMeaningMatcher}
           />
         </div>
       </div>

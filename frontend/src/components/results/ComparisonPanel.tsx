@@ -10,6 +10,7 @@ import { useMemo, useRef, useState } from 'react'
 import type { DiffSegment } from '../../types/textDiff.ts'
 import { joinClasses } from '../../utils/cn.ts'
 import { computeTextDiff } from '../../utils/textDiff.ts'
+import { CopyButton } from '../ui/CopyButton'
 
 type ComparisonMode = 'side-by-side' | 'inline'
 
@@ -338,14 +339,21 @@ export function ComparisonPanel({
             aria-label="Original version"
             className="liquid-glass-subtle flex flex-col overflow-hidden rounded-xl"
           >
-            <div className="flex items-center justify-between border-b border-zinc-200/75 px-3.5 py-2.5 text-xs dark:border-white/8">
+            <div className="flex items-center justify-between gap-2 border-b border-zinc-200/75 px-3.5 py-2 text-xs dark:border-white/8">
               <span className="font-semibold text-zinc-800 dark:text-zinc-200">
                 Original Version
               </span>
-              <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
-                {statistics.originalWordCount}{' '}
-                {statistics.originalWordCount === 1 ? 'word' : 'words'}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                  {statistics.originalWordCount}{' '}
+                  {statistics.originalWordCount === 1 ? 'word' : 'words'}
+                </span>
+                <CopyButton
+                  text={originalText}
+                  label="Copy"
+                  ariaLabel="Copy original version text"
+                />
+              </div>
             </div>
             <div className="max-h-96 overflow-y-auto whitespace-pre-wrap p-3.5 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
               {diff.hasChanges ? renderOriginalSegments(diff.segments) : originalText}
@@ -356,14 +364,21 @@ export function ComparisonPanel({
             aria-label="Improved version"
             className="flex flex-col overflow-hidden rounded-xl border border-indigo-200/80 bg-indigo-50/35 backdrop-blur-sm dark:border-indigo-400/20 dark:bg-indigo-500/8"
           >
-            <div className="flex items-center justify-between border-b border-indigo-200/75 px-3.5 py-2.5 text-xs dark:border-indigo-400/20">
+            <div className="flex items-center justify-between gap-2 border-b border-indigo-200/75 px-3.5 py-2 text-xs dark:border-indigo-400/20">
               <span className="font-semibold text-indigo-900 dark:text-indigo-200">
                 {versionLabel}
               </span>
-              <span className="font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
-                {statistics.improvedWordCount}{' '}
-                {statistics.improvedWordCount === 1 ? 'word' : 'words'}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
+                  {statistics.improvedWordCount}{' '}
+                  {statistics.improvedWordCount === 1 ? 'word' : 'words'}
+                </span>
+                <CopyButton
+                  text={rewrittenText}
+                  label="Copy"
+                  ariaLabel={`Copy ${versionLabel.toLowerCase()} text`}
+                />
+              </div>
             </div>
             <div className="max-h-96 overflow-y-auto whitespace-pre-wrap p-3.5 text-sm leading-relaxed text-zinc-900 dark:text-zinc-100">
               {diff.hasChanges ? renderImprovedSegments(diff.segments) : rewrittenText}
@@ -376,14 +391,21 @@ export function ComparisonPanel({
             aria-label="Inline improved document"
             className="flex flex-col overflow-hidden rounded-xl border border-indigo-200/80 bg-indigo-50/35 backdrop-blur-sm dark:border-indigo-400/20 dark:bg-indigo-500/8"
           >
-            <div className="flex items-center justify-between border-b border-indigo-200/75 px-3.5 py-2.5 text-xs dark:border-indigo-400/20">
+            <div className="flex items-center justify-between gap-2 border-b border-indigo-200/75 px-3.5 py-2 text-xs dark:border-indigo-400/20">
               <span className="font-semibold text-indigo-900 dark:text-indigo-200">
                 {versionLabel} (Additions Highlighted)
               </span>
-              <span className="font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
-                {statistics.improvedWordCount}{' '}
-                {statistics.improvedWordCount === 1 ? 'word' : 'words'}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
+                  {statistics.improvedWordCount}{' '}
+                  {statistics.improvedWordCount === 1 ? 'word' : 'words'}
+                </span>
+                <CopyButton
+                  text={rewrittenText}
+                  label="Copy"
+                  ariaLabel={`Copy ${versionLabel.toLowerCase()} text`}
+                />
+              </div>
             </div>
             <div className="max-h-96 overflow-y-auto whitespace-pre-wrap p-3.5 text-sm leading-relaxed text-zinc-900 dark:text-zinc-100">
               {diff.hasChanges ? renderImprovedSegments(diff.segments) : rewrittenText}

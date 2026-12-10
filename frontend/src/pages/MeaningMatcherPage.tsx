@@ -7,51 +7,34 @@ import {
   ServerOff,
 } from 'lucide-react'
 import { useState } from 'react'
-import { useLocation, useOutletContext } from 'react-router-dom'
+import { useOutletContext } from 'react-router-dom'
 import { ComparisonPanel } from '../components/results/ComparisonPanel'
 import { MeaningMatchCard } from '../components/results/MeaningMatchCard'
 import { Button } from '../components/ui/Button'
+import { CopyButton } from '../components/ui/CopyButton'
 import { StatusMessage } from '../components/ui/StatusMessage'
 import { TiltCard } from '../components/ui/TiltCard'
-import { useMeaningMatch } from '../hooks/useMeaningMatch'
 import type { WorkspaceOutletContext } from '../layouts/MainLayout'
-import type { MeaningMatchResponse } from '../types/humanizer'
 import { joinClasses } from '../utils/cn'
 import { countDiffWords } from '../utils/textDiff'
 import { MAX_INPUT_CHARACTERS } from '../utils/writingOptions'
 
-interface MeaningMatcherLocationState {
-  textA?: string
-  textB?: string
-  preloadedResult?: MeaningMatchResponse | null
-}
-
-function MeaningMatcherContent({
-  initialState,
-}: {
-  initialState: MeaningMatcherLocationState
-}) {
+export function MeaningMatcherPage() {
   const {
     apiStatus,
     apiCheckError,
     apiChecking,
     onRefreshApiStatus,
+    matcher,
+    setMatcher,
+    meaningMatch,
   } = useOutletContext<WorkspaceOutletContext>()
 
-  const [textA, setTextA] = useState<string>(initialState.textA ?? '')
-  const [textB, setTextB] = useState<string>(initialState.textB ?? '')
-  const [preserveCitations, setPreserveCitations] = useState<boolean>(true)
+  const { textA, textB, preserveCitations } = matcher
   const [validationError, setValidationError] = useState<string | null>(null)
 
-  const {
-    result,
-    isLoading,
-    error,
-    announcement,
-    compare,
-    reset,
-    clearError,
-  } = useMeaningMatch(initialState.preloadedResult ?? null)
+  const { result, isLoading, error, announcement, compare, reset, clearError } =
+    meaningMatch
 
   const wordsA = countDiffWords(textA)
   const wordsB = countDiffWords(textB)
@@ -92,15 +75,21 @@ function MeaningMatcherContent({
   }
 
   const handleSwap = () => {
-    setTextA(textB)
-    setTextB(textA)
+    setMatcher((prev) => ({
+      ...prev,
+      textA: prev.textB,
+      textB: prev.textA,
+    }))
     setValidationError(null)
     clearError()
   }
 
   const handleClearAll = () => {
-    setTextA('')
-    setTextB('')
+    setMatcher((prev) => ({
+      ...prev,
+      textA: '',
+      textB: '',
+    }))
     setValidationError(null)
     reset()
   }
@@ -205,24 +194,33 @@ function MeaningMatcherContent({
               >
                 Paragraph A — Original / Reference
               </label>
-              <button
-                type="button"
-                onClick={() => {
-                  setTextA('')
-                  setValidationError(null)
-                }}
-                disabled={isLoading || textA.length === 0}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-900/5 hover:text-zinc-800 disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
-              >
-                <Eraser className="h-3 w-3" aria-hidden="true" />
-                Clear
-              </button>
+              <div className="flex items-center gap-1">
+                <CopyButton
+                  text={textA}
+                  label="Copy"
+                  ariaLabel="Copy Paragraph A text"
+                  disabled={isLoading}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMatcher((prev) => ({ ...prev, textA: '' }))
+                    setValidationError(null)
+                  }}
+                  disabled={isLoading || textA.length === 0}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-900/5 hover:text-zinc-800 disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
+                >
+                  <Eraser className="h-3 w-3" aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
             </div>
             <textarea
               id="meaning-paragraph-a"
               value={textA}
               onChange={(e) => {
-                setTextA(e.target.value)
+                const next = e.target.value
+                setMatcher((prev) => ({ ...prev, textA: next }))
                 if (validationError) setValidationError(null)
                 if (error) clearError()
               }}
@@ -260,24 +258,33 @@ function MeaningMatcherContent({
               >
                 Paragraph B — Compared / Shortened
               </label>
-              <button
-                type="button"
-                onClick={() => {
-                  setTextB('')
-                  setValidationError(null)
-                }}
-                disabled={isLoading || textB.length === 0}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-900/5 hover:text-zinc-800 disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
-              >
-                <Eraser className="h-3 w-3" aria-hidden="true" />
-                Clear
-              </button>
+              <div className="flex items-center gap-1">
+                <CopyButton
+                  text={textB}
+                  label="Copy"
+                  ariaLabel="Copy Paragraph B text"
+                  disabled={isLoading}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMatcher((prev) => ({ ...prev, textB: '' }))
+                    setValidationError(null)
+                  }}
+                  disabled={isLoading || textB.length === 0}
+                  className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-900/5 hover:text-zinc-800 disabled:pointer-events-none disabled:opacity-40 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-200"
+                >
+                  <Eraser className="h-3 w-3" aria-hidden="true" />
+                  Clear
+                </button>
+              </div>
             </div>
             <textarea
               id="meaning-paragraph-b"
               value={textB}
               onChange={(e) => {
-                setTextB(e.target.value)
+                const next = e.target.value
+                setMatcher((prev) => ({ ...prev, textB: next }))
                 if (validationError) setValidationError(null)
                 if (error) clearError()
               }}
@@ -310,7 +317,12 @@ function MeaningMatcherContent({
               <input
                 type="checkbox"
                 checked={preserveCitations}
-                onChange={(e) => setPreserveCitations(e.target.checked)}
+                onChange={(e) =>
+                  setMatcher((prev) => ({
+                    ...prev,
+                    preserveCitations: e.target.checked,
+                  }))
+                }
                 disabled={isLoading}
                 className="h-4 w-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 dark:border-indigo-300/30 dark:bg-zinc-900"
               />
@@ -427,10 +439,4 @@ function MeaningMatcherContent({
       )}
     </div>
   )
-}
-
-export function MeaningMatcherPage() {
-  const location = useLocation()
-  const state = (location.state as MeaningMatcherLocationState | null) ?? {}
-  return <MeaningMatcherContent key={location.key} initialState={state} />
 }

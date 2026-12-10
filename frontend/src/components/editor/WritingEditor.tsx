@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { joinClasses } from '../../utils/cn'
 import { MAX_INPUT_CHARACTERS, countWords } from '../../utils/writingOptions'
 import { Button } from '../ui/Button'
+import { CopyButton } from '../ui/CopyButton'
 import { TiltCard } from '../ui/TiltCard'
 
 interface WritingEditorProps {
@@ -49,16 +50,24 @@ export function WritingEditor({
           </p>
         </div>
 
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onClear}
-          disabled={disabled || characterCount === 0}
-          aria-label="Clear editor text"
-        >
-          <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
-          Clear
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <CopyButton
+            text={value}
+            label="Copy"
+            ariaLabel="Copy original draft text"
+            disabled={disabled}
+          />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onClear}
+            disabled={disabled || characterCount === 0}
+            aria-label="Clear editor text"
+          >
+            <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear
+          </Button>
+        </div>
       </div>
 
       <div className="p-4">

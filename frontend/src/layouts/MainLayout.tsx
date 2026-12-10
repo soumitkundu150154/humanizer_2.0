@@ -1,11 +1,71 @@
-import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { type Dispatch, type SetStateAction, useCallback, useState } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
 import { AppHeader } from '../components/layout/AppHeader'
 import { AppSidebar } from '../components/layout/AppSidebar'
 import { CursorGlow } from '../components/ui/CursorGlow'
 import { useHealthCheck } from '../hooks/useHealthCheck'
+import { useHumanize } from '../hooks/useHumanize'
+import { useMeaningMatch } from '../hooks/useMeaningMatch'
 import { useTheme } from '../hooks/useTheme'
 import type { ApiConnectionStatus } from '../types/health'
+import type {
+  HumanizeIntensity,
+  HumanizeRequest,
+  HumanizeResponse,
+  MeaningMatchRequest,
+  MeaningMatchResponse,
+  ResultTab,
+  RewriteMode,
+  ShortenLevel,
+  ShortenRequest,
+  WritingStyle,
+} from '../types/humanizer'
+
+export interface WorkspaceDraftState {
+  text: string
+  mode: RewriteMode
+  style: WritingStyle
+  intensity: HumanizeIntensity
+  shortenLevel: ShortenLevel
+  compareMeaning: boolean
+  preserveMeaning: boolean
+  preserveCitations: boolean
+  includeAnalysis: boolean
+  includeAlternatives: boolean
+  alternativeCount: number
+  resultTab: ResultTab
+  selectedVersionIdx: number
+  editableOutput: string
+}
+
+export interface MeaningMatcherDraftState {
+  textA: string
+  textB: string
+  preserveCitations: boolean
+}
+
+const DEFAULT_WORKSPACE_STATE: WorkspaceDraftState = {
+  text: '',
+  mode: 'humanize',
+  style: 'professional',
+  intensity: 'moderate',
+  shortenLevel: 'moderate',
+  compareMeaning: true,
+  preserveMeaning: true,
+  preserveCitations: true,
+  includeAnalysis: false,
+  includeAlternatives: false,
+  alternativeCount: 1,
+  resultTab: 'result',
+  selectedVersionIdx: -1,
+  editableOutput: '',
+}
+
+const DEFAULT_MATCHER_STATE: MeaningMatcherDraftState = {
+  textA: '',
+  textB: '',
+  preserveCitations: true,
+}
 
 export interface WorkspaceOutletContext {
   resetKey: number
@@ -13,9 +73,40 @@ export interface WorkspaceOutletContext {
   apiCheckError: string | null
   apiChecking: boolean
   onRefreshApiStatus: () => void
+  workspace: WorkspaceDraftState
+  setWorkspace: Dispatch<SetStateAction<WorkspaceDraftState>>
+  humanize: {
+    result: HumanizeResponse | null
+    lastIntensity: HumanizeIntensity | null
+    isLoading: boolean
+    error: ReturnType<typeof useHumanize>['error']
+    announcement: string
+    submit: (request: HumanizeRequest) => Promise<HumanizeResponse | null>
+    submitShorten: (request: ShortenRequest) => Promise<HumanizeResponse | null>
+    reset: () => void
+    clearError: () => void
+  }
+  matcher: MeaningMatcherDraftState
+  setMatcher: Dispatch<SetStateAction<MeaningMatcherDraftState>>
+  meaningMatch: {
+    result: MeaningMatchResponse | null
+    isLoading: boolean
+    error: ReturnType<typeof useMeaningMatch>['error']
+    announcement: string
+    compare: (request: MeaningMatchRequest) => Promise<MeaningMatchResponse | null>
+    setPreloadedResult: (preloaded: MeaningMatchResponse | null) => void
+    reset: () => void
+    clearError: () => void
+  }
+  openInMeaningMatcher: (payload: {
+    textA: string
+    textB: string
+    preloadedResult?: MeaningMatchResponse | null
+  }) => void
 }
 
 export function MainLayout() {
+  const navigate = useNavigate()
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false)
   const [resetKey, setResetKey] = useState<number>(0)
   const { theme, toggleTheme } = useTheme('dark')
@@ -26,9 +117,91 @@ export function MainLayout() {
     refresh: refreshApiStatus,
   } = useHealthCheck()
 
+  const [workspace, setWorkspace] = useState<WorkspaceDraftState>(
+    DEFAULT_WORKSPACE_STATE,
+  )
+  const [matcher, setMatcher] = useState<MeaningMatcherDraftState>(
+    DEFAULT_MATCHER_STATE,
+  )
+
+  const humanizeHook = useHumanize()
+  const meaningMatchHook = useMeaningMatch()
+  const {
+    submit: submitHumanize,
+    submitShorten,
+    reset: resetHumanizeHook,
+  } = humanizeHook
+  const {
+    clearError: clearMeaningError,
+    setPreloadedResult: setPreloadedMeaningResult,
+  } = meaningMatchHook
+
+  const submitHumanizeWithSync = useCallback(
+    async (request: HumanizeRequest): Promise<HumanizeResponse | null> => {
+      const response = await submitHumanize(request)
+      if (response) {
+        setWorkspace((prev) => ({
+          ...prev,
+          selectedVersionIdx: -1,
+          editableOutput: response.rewritten_text,
+          resultTab: 'result',
+        }))
+      }
+      return response
+    },
+    [submitHumanize],
+  )
+
+  const submitShortenWithSync = useCallback(
+    async (request: ShortenRequest): Promise<HumanizeResponse | null> => {
+      const response = await submitShorten(request)
+      if (response) {
+        setWorkspace((prev) => ({
+          ...prev,
+          selectedVersionIdx: -1,
+          editableOutput: response.rewritten_text,
+          resultTab: 'result',
+        }))
+      }
+      return response
+    },
+    [submitShorten],
+  )
+
+  const resetWorkspace = useCallback(() => {
+    resetHumanizeHook()
+    setWorkspace((prev) => ({
+      ...prev,
+      selectedVersionIdx: -1,
+      editableOutput: '',
+      resultTab: 'result',
+    }))
+  }, [resetHumanizeHook])
+
   const handleNewWriting = () => {
+    resetHumanizeHook()
+    setWorkspace(DEFAULT_WORKSPACE_STATE)
     setResetKey((prev) => prev + 1)
+    navigate('/')
   }
+
+  const openInMeaningMatcher = useCallback(
+    (payload: {
+      textA: string
+      textB: string
+      preloadedResult?: MeaningMatchResponse | null
+    }) => {
+      clearMeaningError()
+      setPreloadedMeaningResult(payload.preloadedResult ?? null)
+      setMatcher((prev) => ({
+        ...prev,
+        textA: payload.textA,
+        textB: payload.textB,
+      }))
+      navigate('/meaning-matcher')
+    },
+    [clearMeaningError, setPreloadedMeaningResult, navigate],
+  )
 
   return (
     <div className="workspace-backdrop relative flex min-h-screen text-zinc-900 transition-colors duration-300 dark:text-slate-100">
@@ -74,6 +247,23 @@ export function MainLayout() {
                 apiCheckError,
                 apiChecking,
                 onRefreshApiStatus: refreshApiStatus,
+                workspace,
+                setWorkspace,
+                humanize: {
+                  result: humanizeHook.result,
+                  lastIntensity: humanizeHook.lastIntensity,
+                  isLoading: humanizeHook.isLoading,
+                  error: humanizeHook.error,
+                  announcement: humanizeHook.announcement,
+                  submit: submitHumanizeWithSync,
+                  submitShorten: submitShortenWithSync,
+                  reset: resetWorkspace,
+                  clearError: humanizeHook.clearError,
+                },
+                matcher,
+                setMatcher,
+                meaningMatch: meaningMatchHook,
+                openInMeaningMatcher,
               } satisfies WorkspaceOutletContext
             }
           />
