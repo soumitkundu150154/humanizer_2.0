@@ -25,6 +25,14 @@ from app.schemas.humanizer import (
     WritingAnalysis,
     WritingStyle,
 )
+from app.schemas.meaning_matcher import (
+    MeaningMatchRequest,
+    MeaningMatchResponse,
+    MeaningMatchVerdict,
+    ShortenLevel,
+    StructuredMeaningMatchOutput,
+)
+from app.schemas.shorten import ShortenRequest, ShortenResponse
 
 __all__ = [
     "AlternativeRewrite",
@@ -37,6 +45,9 @@ __all__ = [
     "HumanizeIntensity",
     "HumanizeRequest",
     "HumanizeResponse",
+    "MeaningMatchRequest",
+    "MeaningMatchResponse",
+    "MeaningMatchVerdict",
     "MeaningPreservationResult",
     "PreservationReport",
     "PreservationStatus",
@@ -44,9 +55,13 @@ __all__ = [
     "QualityEvaluationDimensions",
     "QualityReport",
     "RepetitionFinding",
+    "ShortenLevel",
+    "ShortenRequest",
+    "ShortenResponse",
     "StructuredAlternativeItem",
     "StructuredAlternativesOutput",
     "StructuredHumanizeOutput",
+    "StructuredMeaningMatchOutput",
     "StructuredQualityEvaluationOutput",
     "WordCount",
     "WritingAnalysis",

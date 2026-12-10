@@ -3,6 +3,10 @@ import type {
   ApiErrorEnvelope,
   HumanizeRequest,
   HumanizeResponse,
+  MeaningMatchRequest,
+  MeaningMatchResponse,
+  ShortenRequest,
+  ShortenResponse,
   ValidationFieldError,
 } from '../types/humanizer'
 
@@ -77,6 +81,8 @@ function getFriendlyStatusMessage(
         backendMessage ||
         'Your request could not be processed. Please check your input and try again.'
       )
+    case 404:
+      return 'This feature endpoint was not found on the connected backend server (HTTP 404). Make sure your backend is updated/redeployed with the latest API routes, or point VITE_API_BASE_URL to your running local backend.'
     case 422:
       return (
         backendMessage ||
@@ -305,6 +311,142 @@ export async function humanizeText(
   if (!isValidHumanizeResponse(data)) {
     throw new ApiClientError({
       message: 'The server returned an unexpected response structure.',
+      statusCode: response.status,
+      code: 'invalid_response',
+    })
+  }
+
+  return data
+}
+
+function isValidMeaningMatchResponse(
+  value: unknown,
+): value is MeaningMatchResponse {
+  if (!isRecord(value)) {
+    return false
+  }
+  return (
+    typeof value.success === 'boolean' &&
+    typeof value.text_a === 'string' &&
+    typeof value.text_b === 'string' &&
+    typeof value.verdict === 'string' &&
+    typeof value.verdict_label === 'string' &&
+    typeof value.is_same_meaning === 'boolean' &&
+    typeof value.is_shorter === 'boolean' &&
+    typeof value.meaning_similarity_score === 'number' &&
+    typeof value.verdict_summary === 'string'
+  )
+}
+
+function isValidShortenResponse(value: unknown): value is ShortenResponse {
+  if (!isRecord(value)) {
+    return false
+  }
+  return (
+    isValidHumanizeResponse(value) &&
+    typeof value.shorten_level === 'string' &&
+    typeof value.length_change_percent === 'number'
+  )
+}
+
+export async function compareMeaning(
+  request: MeaningMatchRequest,
+  signal?: AbortSignal,
+): Promise<MeaningMatchResponse> {
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/meaning-match`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(request),
+      signal,
+    })
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err
+    }
+    throw new ApiClientError({
+      message:
+        'Cannot connect to the Humanly AI backend. Check that the server is running and reachable.',
+      isNetworkError: true,
+      code: 'network_error',
+    })
+  }
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response)
+  }
+
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    throw new ApiClientError({
+      message: 'Received malformed JSON from the server.',
+      statusCode: response.status,
+      code: 'invalid_json',
+    })
+  }
+
+  if (!isValidMeaningMatchResponse(data)) {
+    throw new ApiClientError({
+      message: 'The server returned an unexpected meaning comparison format.',
+      statusCode: response.status,
+      code: 'invalid_response',
+    })
+  }
+
+  return data
+}
+
+export async function shortenText(
+  request: ShortenRequest,
+  signal?: AbortSignal,
+): Promise<ShortenResponse> {
+  let response: Response
+  try {
+    response = await fetch(`${getApiBaseUrl()}/shorten`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(request),
+      signal,
+    })
+  } catch (err: unknown) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err
+    }
+    throw new ApiClientError({
+      message:
+        'Cannot connect to the Humanly AI backend. Check that the server is running and reachable.',
+      isNetworkError: true,
+      code: 'network_error',
+    })
+  }
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response)
+  }
+
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    throw new ApiClientError({
+      message: 'Received malformed JSON from the server.',
+      statusCode: response.status,
+      code: 'invalid_json',
+    })
+  }
+
+  if (!isValidShortenResponse(data)) {
+    throw new ApiClientError({
+      message: 'The server returned an unexpected shorten response structure.',
       statusCode: response.status,
       code: 'invalid_response',
     })

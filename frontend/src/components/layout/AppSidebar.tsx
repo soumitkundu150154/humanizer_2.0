@@ -6,6 +6,7 @@ import {
   FilePlus2,
   PenLine,
   RefreshCw,
+  Scale,
   ServerOff,
   Settings,
   X,
@@ -104,6 +105,7 @@ export function AppSidebar({
 
           <NavLink
             to="/"
+            end
             onClick={onClose}
             className={({ isActive }) =>
               joinClasses(
@@ -116,6 +118,22 @@ export function AppSidebar({
           >
             <PenLine className="h-4 w-4" aria-hidden="true" />
             <span>Writing workspace</span>
+          </NavLink>
+
+          <NavLink
+            to="/meaning-matcher"
+            onClick={onClose}
+            className={({ isActive }) =>
+              joinClasses(
+                'spring-press flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium',
+                isActive
+                  ? 'border border-indigo-200/70 bg-indigo-50/80 text-indigo-700 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] dark:border-indigo-400/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                  : 'text-zinc-700 hover:bg-zinc-900/5 dark:text-zinc-300 dark:hover:bg-white/5',
+              )
+            }
+          >
+            <Scale className="h-4 w-4" aria-hidden="true" />
+            <span>Meaning Matcher</span>
           </NavLink>
 
           <div

@@ -1,4 +1,8 @@
-import type { HumanizeIntensity, WritingStyle } from '../types/humanizer'
+import type {
+  HumanizeIntensity,
+  ShortenLevel,
+  WritingStyle,
+} from '../types/humanizer'
 
 export const MAX_INPUT_CHARACTERS = 20000
 
@@ -10,6 +14,12 @@ export interface WritingStyleOption {
 
 export interface IntensityOption {
   value: HumanizeIntensity
+  label: string
+  description: string
+}
+
+export interface ShortenLevelOption {
+  value: ShortenLevel
   label: string
   description: string
 }
@@ -65,6 +75,27 @@ export const INTENSITY_LEVELS: readonly IntensityOption[] = [
     label: 'Strong',
     description:
       'Substantially restructures sentences for flow while keeping all core facts.',
+  },
+] as const
+
+export const SHORTEN_LEVELS: readonly ShortenLevelOption[] = [
+  {
+    value: 'light',
+    label: 'Light (~25%)',
+    description:
+      'Trims filler and wordiness while preserving nearly all supporting details.',
+  },
+  {
+    value: 'moderate',
+    label: 'Moderate (~45%)',
+    description:
+      'Condenses verbose clauses and tightens structure while keeping key meaning.',
+  },
+  {
+    value: 'concise',
+    label: 'Concise (~65%)',
+    description:
+      'Distills the draft down to its essential core message with maximum brevity.',
   },
 ] as const
 

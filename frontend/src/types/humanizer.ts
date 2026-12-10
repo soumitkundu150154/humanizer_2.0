@@ -11,6 +11,17 @@ export type PreservationStatus = 'passed' | 'review' | 'unavailable'
 
 export type EvaluationStatus = 'completed' | 'unavailable'
 
+export type RewriteMode = 'humanize' | 'shorten'
+
+export type ShortenLevel = 'light' | 'moderate' | 'concise'
+
+export type MeaningMatchVerdict =
+  | 'same_meaning_shorter'
+  | 'same_meaning_similar_length'
+  | 'same_meaning_longer'
+  | 'partially_similar'
+  | 'different_meaning'
+
 export interface HumanizeRequest {
   text: string
   style: WritingStyle
@@ -95,6 +106,56 @@ export interface AlternativeRewrite {
   preservation_warnings: string[]
 }
 
+export interface MeaningMatchRequest {
+  text_a: string
+  text_b: string
+  preserve_citations: boolean
+}
+
+export interface MeaningMatchResponse {
+  success: boolean
+  text_a: string
+  text_b: string
+  verdict: MeaningMatchVerdict
+  verdict_label: string
+  is_same_meaning: boolean
+  is_shorter: boolean
+  meaning_similarity_score: number
+  word_count_a: number
+  word_count_b: number
+  word_delta: number
+  char_count_a: number
+  char_count_b: number
+  length_change_percent: number
+  verdict_summary: string
+  shared_core_points: string[]
+  key_differences: string[]
+  preservation_report: PreservationReport
+  disclaimer?: string
+}
+
+export interface ShortenRequest {
+  text: string
+  style: WritingStyle
+  shorten_level: ShortenLevel
+  preserve_meaning: boolean
+  preserve_citations: boolean
+  compare_meaning: boolean
+}
+
+export interface ShortenResponse {
+  success: boolean
+  original_text: string
+  rewritten_text: string
+  style: WritingStyle
+  shorten_level: ShortenLevel
+  word_count: WordCount
+  length_change_percent: number
+  changes_summary?: string[] | null
+  preservation_report?: PreservationReport | null
+  meaning_match?: MeaningMatchResponse | null
+}
+
 export interface HumanizeResponse {
   success: boolean
   original_text: string
@@ -106,6 +167,9 @@ export interface HumanizeResponse {
   preservation_report?: PreservationReport | null
   quality_report?: QualityReport | null
   alternatives?: AlternativeRewrite[] | null
+  shorten_level?: ShortenLevel | null
+  length_change_percent?: number | null
+  meaning_match?: MeaningMatchResponse | null
 }
 
 export interface ValidationFieldError {

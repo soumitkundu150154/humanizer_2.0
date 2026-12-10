@@ -1,4 +1,10 @@
-import { AlertCircle, RefreshCw, ServerOff, Sparkles } from 'lucide-react'
+import {
+  AlertCircle,
+  Minimize2,
+  RefreshCw,
+  ServerOff,
+  Sparkles,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { AdvancedOptions } from '../components/editor/AdvancedOptions'
@@ -9,14 +15,26 @@ import { Button } from '../components/ui/Button'
 import { StatusMessage } from '../components/ui/StatusMessage'
 import { useHumanize } from '../hooks/useHumanize'
 import type { WorkspaceOutletContext } from '../layouts/MainLayout'
-import type { HumanizeIntensity, WritingStyle } from '../types/humanizer'
+import type {
+  HumanizeIntensity,
+  RewriteMode,
+  ShortenLevel,
+  WritingStyle,
+} from '../types/humanizer'
 import { joinClasses } from '../utils/cn'
 import { MAX_INPUT_CHARACTERS } from '../utils/writingOptions'
 
 function getLoadingHint(
+  mode: RewriteMode,
+  compareMeaning: boolean,
   includeAnalysis: boolean,
   includeAlternatives: boolean,
 ): string {
+  if (mode === 'shorten') {
+    return compareMeaning
+      ? 'Shortening text with AI and verifying meaning preservation via Meaning Matcher...'
+      : 'Condensing draft into a shorter, cleaner version...'
+  }
   if (includeAnalysis && includeAlternatives) {
     return 'Running writing analysis, rewriting draft, evaluating quality, and generating alternatives...'
   }
@@ -38,8 +56,11 @@ function WorkspaceContent() {
   } = useOutletContext<WorkspaceOutletContext>()
 
   const [text, setText] = useState<string>('')
+  const [mode, setMode] = useState<RewriteMode>('humanize')
   const [style, setStyle] = useState<WritingStyle>('professional')
   const [intensity, setIntensity] = useState<HumanizeIntensity>('moderate')
+  const [shortenLevel, setShortenLevel] = useState<ShortenLevel>('moderate')
+  const [compareMeaning, setCompareMeaning] = useState<boolean>(true)
   const [preserveMeaning, setPreserveMeaning] = useState<boolean>(true)
   const [preserveCitations, setPreserveCitations] = useState<boolean>(true)
   const [includeAnalysis, setIncludeAnalysis] = useState<boolean>(false)
@@ -54,6 +75,7 @@ function WorkspaceContent() {
     error,
     announcement,
     submit,
+    submitShorten,
     reset,
     clearError,
   } = useHumanize()
@@ -92,6 +114,18 @@ function WorkspaceContent() {
     }
 
     setValidationError(null)
+    if (mode === 'shorten') {
+      await submitShorten({
+        text,
+        style,
+        shorten_level: shortenLevel,
+        preserve_meaning: preserveMeaning,
+        preserve_citations: preserveCitations,
+        compare_meaning: compareMeaning,
+      })
+      return
+    }
+
     await submit({
       text,
       style,
@@ -204,10 +238,16 @@ function WorkspaceContent() {
           />
 
           <WritingControls
+            mode={mode}
+            onModeChange={setMode}
             style={style}
             onStyleChange={setStyle}
             intensity={intensity}
             onIntensityChange={setIntensity}
+            shortenLevel={shortenLevel}
+            onShortenLevelChange={setShortenLevel}
+            compareMeaning={compareMeaning}
+            onCompareMeaningChange={setCompareMeaning}
             preserveMeaning={preserveMeaning}
             onPreserveMeaningChange={setPreserveMeaning}
             preserveCitations={preserveCitations}
@@ -215,15 +255,17 @@ function WorkspaceContent() {
             disabled={isLoading}
           />
 
-          <AdvancedOptions
-            includeAnalysis={includeAnalysis}
-            onIncludeAnalysisChange={setIncludeAnalysis}
-            includeAlternatives={includeAlternatives}
-            onIncludeAlternativesChange={setIncludeAlternatives}
-            alternativeCount={alternativeCount}
-            onAlternativeCountChange={setAlternativeCount}
-            disabled={isLoading}
-          />
+          {mode === 'humanize' && (
+            <AdvancedOptions
+              includeAnalysis={includeAnalysis}
+              onIncludeAnalysisChange={setIncludeAnalysis}
+              includeAlternatives={includeAlternatives}
+              onIncludeAlternativesChange={setIncludeAlternatives}
+              alternativeCount={alternativeCount}
+              onAlternativeCountChange={setAlternativeCount}
+              disabled={isLoading}
+            />
+          )}
 
           {validationError && (
             <StatusMessage
@@ -248,8 +290,19 @@ function WorkspaceContent() {
               disabled={!canSubmit}
               className="w-full sm:w-auto"
             >
-              {!isLoading && <Sparkles className="h-4 w-4" aria-hidden="true" />}
-              {isLoading ? 'Refining writing...' : 'Improve writing'}
+              {!isLoading &&
+                (mode === 'shorten' ? (
+                  <Minimize2 className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                ))}
+              {isLoading
+                ? mode === 'shorten'
+                  ? 'Shortening text...'
+                  : 'Refining writing...'
+                : mode === 'shorten'
+                  ? 'Shorten & compare'
+                  : 'Improve writing'}
             </Button>
           </div>
         </form>
@@ -259,13 +312,18 @@ function WorkspaceContent() {
             result={result}
             lastIntensity={lastIntensity}
             isLoading={isLoading}
-            loadingHint={getLoadingHint(includeAnalysis, includeAlternatives)}
+            loadingHint={getLoadingHint(
+              mode,
+              compareMeaning,
+              includeAnalysis,
+              includeAlternatives,
+            )}
             error={error}
             onDismissError={clearError}
             onRewriteAgain={() => void runHumanize()}
             onReset={reset}
             canRewriteAgain={canSubmit}
-            alternativesRequested={includeAlternatives}
+            alternativesRequested={mode === 'humanize' && includeAlternatives}
           />
         </div>
       </div>

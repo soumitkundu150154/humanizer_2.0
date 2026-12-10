@@ -16,6 +16,14 @@ OPENAPI_TAGS = [
         "name": "Humanizer",
         "description": "AI text humanization and rewriting endpoints.",
     },
+    {
+        "name": "Meaning Matcher",
+        "description": "Semantic meaning and length comparison between two paragraphs.",
+    },
+    {
+        "name": "Shortener",
+        "description": "AI text shortening paired with optional Meaning Matcher verification.",
+    },
 ]
 
 

@@ -7,6 +7,7 @@ from fastapi import Depends
 from app.core.config import Settings, get_settings
 from app.core.exceptions import AIServiceNotConfiguredError
 from app.prompts.humanizer import build_alternatives_messages, build_humanizer_messages
+from app.prompts.shorten import build_shorten_messages
 from app.schemas.humanizer import (
     AlternativeRewrite,
     HumanizeIntensity,
@@ -18,6 +19,8 @@ from app.schemas.humanizer import (
     WordCount,
     WritingAnalysis,
 )
+from app.schemas.meaning_matcher import MeaningMatchRequest
+from app.schemas.shorten import ShortenRequest, ShortenResponse
 from app.services.analysis_service import (
     WritingAnalysisService,
     inspect_text_characteristics,
@@ -28,6 +31,7 @@ from app.services.groq_service import (
     get_groq_service,
     parse_structured_output,
 )
+from app.services.meaning_matcher_service import MeaningMatcherService
 from app.services.preservation_service import PreservationValidator
 from app.services.prompt_selector import PromptSelector
 
@@ -108,6 +112,7 @@ class HumanizerService:
         prompt_selector: PromptSelector | None = None,
         preservation_validator: PreservationValidator | None = None,
         evaluation_service: QualityEvaluationService | None = None,
+        meaning_matcher_service: MeaningMatcherService | None = None,
     ) -> None:
         self.settings = settings or get_settings()
         self.groq_service = groq_service or GroqService(settings=self.settings)
@@ -118,6 +123,11 @@ class HumanizerService:
         self.preservation_validator = preservation_validator or PreservationValidator()
         self.evaluation_service = evaluation_service or QualityEvaluationService(
             settings=self.settings, groq_service=self.groq_service
+        )
+        self.meaning_matcher_service = meaning_matcher_service or MeaningMatcherService(
+            settings=self.settings,
+            groq_service=self.groq_service,
+            preservation_validator=self.preservation_validator,
         )
 
     async def _generate_alternatives(
@@ -244,6 +254,68 @@ class HumanizerService:
             preservation_report=preservation_report if expose_preservation else None,
             quality_report=quality_report,
             alternatives=alternatives,
+        )
+
+    async def shorten(self, request: ShortenRequest) -> ShortenResponse:
+        """Shorten input text via Groq and optionally run Meaning Matcher comparison."""
+        if not self.settings.is_groq_configured:
+            raise AIServiceNotConfiguredError()
+
+        messages = build_shorten_messages(
+            text=request.text,
+            style=request.style,
+            shorten_level=request.shorten_level,
+            preserve_meaning=request.preserve_meaning,
+            preserve_citations=request.preserve_citations,
+        )
+        completion = await self.groq_service.generate_structured_completion(
+            messages=messages,
+            json_schema=HUMANIZER_OUTPUT_JSON_SCHEMA,
+            schema_name="shorten_text_response",
+            temperature=0.35,
+        )
+        structured = parse_structured_output(
+            completion.content, StructuredHumanizeOutput, stage="shorten"
+        )
+
+        preservation_report = self.preservation_validator.validate(
+            request.text,
+            structured.rewritten_text,
+            preserve_citations=request.preserve_citations,
+        )
+
+        orig_chars = len(request.text)
+        rew_chars = len(structured.rewritten_text)
+        length_change_percent = (
+            round(((rew_chars - orig_chars) / orig_chars) * 100, 1)
+            if orig_chars > 0
+            else 0.0
+        )
+
+        meaning_match = None
+        if request.compare_meaning:
+            meaning_match = await self.meaning_matcher_service.compare(
+                MeaningMatchRequest(
+                    text_a=request.text,
+                    text_b=structured.rewritten_text,
+                    preserve_citations=request.preserve_citations,
+                )
+            )
+
+        return ShortenResponse(
+            success=True,
+            original_text=request.text,
+            rewritten_text=structured.rewritten_text,
+            style=request.style,
+            shorten_level=request.shorten_level,
+            word_count=WordCount(
+                original=count_words(request.text),
+                rewritten=count_words(structured.rewritten_text),
+            ),
+            length_change_percent=length_change_percent,
+            changes_summary=structured.changes_summary,
+            preservation_report=preservation_report,
+            meaning_match=meaning_match,
         )
 
 

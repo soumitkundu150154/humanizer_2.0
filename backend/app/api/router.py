@@ -1,7 +1,9 @@
 from fastapi import APIRouter
 
-from app.api.routes import health, humanize
+from app.api.routes import health, humanize, meaning_matcher, shorten
 
 api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(humanize.router)
+api_router.include_router(meaning_matcher.router)
+api_router.include_router(shorten.router)

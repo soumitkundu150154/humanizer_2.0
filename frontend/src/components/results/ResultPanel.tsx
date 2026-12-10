@@ -7,9 +7,11 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
+  Scale,
   Sparkles,
 } from 'lucide-react'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { ApiClientError } from '../../services/api'
 import type {
   HumanizeIntensity,
@@ -23,6 +25,7 @@ import { TiltCard } from '../ui/TiltCard'
 import { AlternativeSelector } from './AlternativeSelector'
 import { AnalysisPanel } from './AnalysisPanel'
 import { ComparisonPanel } from './ComparisonPanel'
+import { MeaningMatchCard } from './MeaningMatchCard'
 import { PreservationWarnings } from './PreservationWarnings'
 
 type ResultTab = 'result' | 'comparison' | 'analysis'
@@ -57,6 +60,7 @@ function ActiveResultBody({
   canRewriteAgain,
   alternativesRequested,
 }: ActiveResultBodyProps) {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<ResultTab>('result')
   const [selectedVersionIdx, setSelectedVersionIdx] = useState<number>(-1)
   const [editableOutput, setEditableOutput] = useState<string>(
@@ -221,6 +225,24 @@ function ActiveResultBody({
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 Rewrite again
               </Button>
+
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() =>
+                  navigate('/meaning-matcher', {
+                    state: {
+                      textA: result.original_text,
+                      textB: editableOutput,
+                      preloadedResult: result.meaning_match ?? null,
+                    },
+                  })
+                }
+                disabled={isLoading}
+              >
+                <Scale className="h-3.5 w-3.5" aria-hidden="true" />
+                Open in Meaning Matcher
+              </Button>
             </div>
 
             <Button
@@ -257,6 +279,15 @@ function ActiveResultBody({
 
           {result.preservation_report && (
             <PreservationWarnings report={result.preservation_report} />
+          )}
+
+          {result.meaning_match && (
+            <MeaningMatchCard
+              match={result.meaning_match}
+              title="Meaning Matcher Verification"
+              labelA="Original"
+              labelB="Shortened"
+            />
           )}
         </div>
       )}
@@ -335,10 +366,25 @@ export function ResultPanel({
             <span className="liquid-glass-subtle rounded-lg px-2.5 py-0.5 capitalize text-zinc-700 dark:text-zinc-200">
               {result.style}
             </span>
-            {lastIntensity && (
-              <span className="liquid-glass-subtle rounded-lg px-2.5 py-0.5 capitalize text-zinc-700 dark:text-zinc-200">
-                {lastIntensity}
-              </span>
+            {result.shorten_level ? (
+              <>
+                <span className="liquid-glass-subtle rounded-lg border border-cyan-300/60 px-2.5 py-0.5 capitalize text-cyan-800 dark:border-cyan-400/30 dark:text-cyan-200">
+                  Shorten: {result.shorten_level}
+                </span>
+                {typeof result.length_change_percent === 'number' && (
+                  <span className="liquid-glass-subtle rounded-lg px-2.5 py-0.5 tabular-nums text-zinc-700 dark:text-zinc-200">
+                    {result.length_change_percent > 0
+                      ? `+${result.length_change_percent}%`
+                      : `${result.length_change_percent}%`}
+                  </span>
+                )}
+              </>
+            ) : (
+              lastIntensity && (
+                <span className="liquid-glass-subtle rounded-lg px-2.5 py-0.5 capitalize text-zinc-700 dark:text-zinc-200">
+                  {lastIntensity}
+                </span>
+              )
             )}
           </div>
         )}
